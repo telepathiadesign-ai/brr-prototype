@@ -29,8 +29,8 @@ button:focus-visible,a:focus-visible{outline:2px solid #9747ff;outline-offset:2p
 .stage{display:grid;grid-template-columns:auto minmax(0,440px);gap:clamp(16px,3vw,40px);justify-content:center;align-items:start;padding:24px 16px}
 .pwrap{position:sticky;top:20px}
 .phone{--acc:#9747ff;--live:#ff3030;width:393px;height:852px;border-radius:52px;overflow:clip;position:relative;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);box-shadow:0 0 0 10px #1c1c1c,0 0 0 11px #3a3a3a,0 30px 60px rgba(0,0,0,.35);transform-origin:top left;font-size:14px;line-height:1.25}
-.phone[data-mode=light],.pv[data-mode=light]{--bg:#d7d7d7;--surf:#e2e2e2;--surf2:#c9c9c9;--ink:#0b0b0b;--mute:#555;--line:#bbb;--chip:#cdcdcd}
-.phone[data-mode=dark],.pv[data-mode=dark]{--bg:#0b0b0b;--surf:#171717;--surf2:#242424;--ink:#e2e2e2;--mute:#9c9c9c;--line:#2c2c2c;--chip:#222}
+.phone[data-mode=light],.pv[data-mode=light]{--bg:#d7d7d7;--surf:#e2e2e2;--surf2:#c9c9c9;--ink:#0b0b0b;--mute:#555;--line:#bbb;--chip:#cdcdcd;--trk:#6b6b6b}
+.phone[data-mode=dark],.pv[data-mode=dark]{--bg:#0b0b0b;--surf:#171717;--surf2:#242424;--ink:#e2e2e2;--mute:#9c9c9c;--line:#2c2c2c;--chip:#222;--trk:#4d4d4d}
 .sbar{height:50px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:12px 30px 0 34px;font-weight:600;font-size:15px;background:var(--bg);z-index:5}
 .island{position:absolute;top:11px;left:50%;translate:-50% 0;width:124px;height:36px;border-radius:20px;background:#000;z-index:6}
 .view{flex:1;overflow-y:auto;overflow-x:hidden;position:relative;scrollbar-width:none;overscroll-behavior:contain}
@@ -44,7 +44,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #9747ff;outline-offset:2p
 .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--mute);font-size:11px;height:52px;border-radius:26px;transition:background .2s}
 .tab[aria-current=page]{color:var(--ink);font-weight:700;background:var(--surf2)}.tab[aria-current=page] .ic{color:var(--acc)}
 /* mini player */
-.mini{position:absolute;left:12px;right:12px;bottom:86px;height:56px;border-radius:14px;border:1px solid var(--line);overflow:hidden;display:flex;align-items:center;gap:8px;background:var(--surf2);padding-right:4px;z-index:5;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.mini{position:absolute;left:12px;right:12px;bottom:82px;height:56px;border-radius:14px;border:1px solid var(--line);overflow:hidden;display:flex;align-items:center;gap:8px;background:var(--surf2);padding-right:4px;z-index:5;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 .phone[data-mode=light] .mini{background:#f2f2f2;border-color:#c4c4c4;box-shadow:0 8px 24px rgba(0,0,0,.14)}
 .scrub{position:absolute;left:0;right:0;bottom:0;height:16px;display:flex;align-items:flex-end;touch-action:none;cursor:pointer;z-index:2}
 .scrub::before{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--line)}
@@ -256,6 +256,28 @@ mark{background:none;color:var(--acc)}
 .scrim{position:absolute;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
 .sheet{position:absolute;left:0;right:0;bottom:0;max-height:94%;background:var(--surf);border-radius:28px 28px 0 0;transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);z-index:21;display:flex;flex-direction:column}
 .phone.sheeted .scrim{opacity:1;pointer-events:auto}.phone.sheeted .sheet{transform:none}
+.sheet.pl{max-height:calc(100% - 85px);background:var(--bg)}
+.phone[data-mode=dark] .sheet.pl{background:var(--surf)}
+html.app .sheet.pl{max-height:min(calc(100% - 85px),calc(100% - env(safe-area-inset-top) - 8px))}
+.sbody.pl{padding:0 21px 64px;gap:0}.sbody.pl>*{flex:none}
+.pl .part{width:100%;aspect-ratio:1;border-radius:12px;object-fit:cover;display:block;margin-top:2px}.pl .part.v{aspect-ratio:16/9;background:#000}
+.pl .prow{display:flex;justify-content:space-between;align-items:center;height:18px;margin-top:14px;font-size:13px;line-height:18px;color:var(--mute);font-weight:500;letter-spacing:.2px}
+.pl .ptitle{display:block;margin-top:11px;font-size:18px;line-height:26px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pscrub{position:relative;height:28px;margin-top:18px;touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none}
+.pscrub .trk{position:absolute;left:0;right:0;top:10px;height:8px;border-radius:5px;background:var(--trk)}.pscrub .trk i{position:absolute;inset:0 auto 0 0;background:var(--acc);border-radius:5px}
+.pscrub .knob{position:absolute;top:3.5px;width:21px;height:21px;margin-left:-10.5px;border-radius:50%;background:#e8e8ee;border:2.5px solid var(--acc);box-sizing:border-box}
+.pscrub:focus-visible .knob{outline:2px solid var(--ink);outline-offset:2px}
+.pl .ptimes{display:flex;justify-content:space-between;margin-top:8px;font-size:13px;line-height:18px;font-variant-numeric:tabular-nums}
+.pacts{position:relative;height:56px;margin-top:19px}
+.pacts button{position:absolute;top:0;width:56px;height:56px;margin-left:-28px;display:grid;place-items:center;color:var(--ink);border-radius:12px}
+.pacts button .ic{width:40px;height:40px;stroke-width:1.9}.pacts .pp .ic{width:48px;height:48px}
+.psave[aria-pressed=true]{color:var(--acc)!important}.psave[aria-pressed=true] .ic{fill:currentColor}
+.ptl{background:var(--surf2);border-radius:12px;padding:12px 14px 28px;margin-top:20px}
+.ptl h3{margin:0;padding:0;font-size:16px;line-height:22px;font-weight:500;color:var(--mute)}
+.ptl .pt{margin-top:19px}.ptl .pt b{display:block;font-size:17px;line-height:22px;font-weight:700}.ptl .pt span{display:block;font-size:14px;line-height:20px;margin-top:2px}
+.pseg{display:flex;gap:4px;background:var(--surf2);border-radius:9px;padding:3px;margin:0 0 10px;height:32px}.pseg button{flex:1;border-radius:7px;font-size:12px;font-weight:600;color:var(--mute)}.pseg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.ppills{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}.ppill{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:18px;background:var(--surf2);color:var(--ink);font-size:13px;font-weight:600}.ppill .ic{width:16px;height:16px}
+.shrow{display:flex;align-items:center;gap:14px;width:100%;height:56px;text-align:left;font-size:16px;font-weight:600;border-top:1px solid var(--line)}.shrow .ic{width:24px;height:24px}
 .handle{width:100%;display:grid;place-items:center;height:30px;flex:none}.handle i{width:34px;height:4px;border-radius:9px;background:var(--mute)}
 .sbody{overflow-y:auto;padding:0 19px 28px;display:flex;flex-direction:column;gap:14px;scrollbar-width:none}
 .sbody::-webkit-scrollbar{display:none}
@@ -312,7 +334,7 @@ html.app .phone::after{height:calc(130px + env(safe-area-inset-bottom)*.6)}
 .themeseg{display:flex;gap:4px;padding:4px;margin:0 16px;border-radius:12px;background:var(--surf)}.themeseg button{flex:1;min-height:44px;border-radius:9px;font-size:14px;color:var(--mute)}.themeseg button[aria-checked=true]{background:var(--ink);color:var(--bg);font-weight:700}
 html.app .sbar{height:max(env(safe-area-inset-top),12px);padding:0}html.app .sbar>*{display:none}
 html.app .tabs{bottom:calc(14px + env(safe-area-inset-bottom)*.6)}
-html.app .mini{bottom:calc(86px + env(safe-area-inset-bottom)*.6)}
+html.app .mini{bottom:calc(82px + env(safe-area-inset-bottom)*.6)}
 html.app .toast{bottom:calc(156px + env(safe-area-inset-bottom)*.6)}
 html.app .view{padding-bottom:calc(164px + env(safe-area-inset-bottom)*.6)}
 html.app .sheet{padding-bottom:env(safe-area-inset-bottom);max-height:min(94%,calc(100% - env(safe-area-inset-top) - 8px))}
@@ -378,7 +400,7 @@ html.app.tools .panel{display:flex;position:fixed;inset:0;z-index:50;overflow-y:
         <li>Minimum number of events before the Home rail shows. <span>Set to 2 here.</span></li>
         <li>Snippet length for Story shares: 15 or 30 seconds?</li>
         <li>Day tabs on Schedule: carry over to the website for parity?</li>
-        <li>Chat: this update or the next one? <span>Not prototyped.</span></li>
+        <li>Chat: this update or the next one? <span>Placeholder Chat pill on the live player only.</span></li>
       </ul>
     </div>
     <div class="box">
@@ -406,7 +428,7 @@ user:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="10" r="3"/><path d="M
 play:'<path class="fill" d="M7 4.5v15l13-7.5z"/>',
 pause:'<path class="fill" d="M6 4h4v16H6zM14 4h4v16h-4z"/>',
 stop:'<path class="fill" d="M5 5h14v14H5z"/>',
-x:'<path d="M6 6l12 12M18 6 6 18"/>',cog:'<circle cx="12" cy="12" r="3"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M5.5 18.5l2.1-2.1M16.4 7.6l2.1-2.1"/><circle cx="12" cy="12" r="6.3"/>',up:'<path d="m6 15 6-6 6 6"/>',left:'<path d="m15 6-6 6 6 6"/>',right:'<path d="m9 6 6 6-6 6"/>',
+x:'<path d="M6 6l12 12M18 6 6 18"/>',cog:'<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',up:'<path d="m6 15 6-6 6 6"/>',left:'<path d="m15 6-6 6 6 6"/>',right:'<path d="m9 6 6 6-6 6"/>',
 clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
 bm:'<path d="M7 4h10v16l-5-3.5L7 20z"/>',
 heart:'<path d="M12 19s-7-4.3-7-9.3A4 4 0 0 1 12 7a4 4 0 0 1 7 2.7c0 5-7 9.3-7 9.3z"/>',
@@ -416,6 +438,12 @@ airplay:'<path d="M6 17H4V5h16v12h-2"/><path d="m8 20 4-5 4 5z"/>',
 cast:'<path d="M3 17.5A3.5 3.5 0 0 1 6.5 21M3 13.5A7.5 7.5 0 0 1 10.5 21M3 9.5V5h18v14h-7"/>',
 b15:'<path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4h4"/><text x="12" y="15.3" font-size="7" text-anchor="middle" class="fill" font-family="Inter" font-weight="700">15</text>',
 f15:'<path d="M20 12a8 8 0 1 1-2.5-5.8M20 4v4h-4"/><text x="12" y="15.3" font-size="7" text-anchor="middle" class="fill" font-family="Inter" font-weight="700">15</text>',
+b30:'<path d="M12 6a7.5 7.5 0 1 1-7.5 7.5"/><path class="fill" d="M12 2.5v7L8 6z"/><text x="12" y="16.4" font-size="7.6" text-anchor="middle" class="fill" stroke="none" font-family="Inter" font-weight="700">30</text>',
+f30:'<path d="M12 6a7.5 7.5 0 1 0 7.5 7.5"/><path class="fill" d="M12 2.5v7l4-3.5z"/><text x="12" y="16.4" font-size="7.6" text-anchor="middle" class="fill" stroke="none" font-family="Inter" font-weight="700">30</text>',
+pause2:'<rect class="fill" x="3.5" y="2.5" width="5.2" height="19" rx="1.7" stroke="none"/><rect class="fill" x="15.3" y="2.5" width="5.2" height="19" rx="1.7" stroke="none"/>',
+bm2:'<path d="M5 3h14v18l-7-4.6L5 21z"/>',
+share2:'<path d="M12 14V3M7.5 7.5 12 3l4.5 4.5M4.5 11v9h15v-9"/>',
+chat:'<path d="M5 5h14v10h-8l-4 4v-4H5z"/>',
 link:'<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>',
 pin:'<path d="M12 21s6-6 6-11a6 6 0 0 0-12 0c0 5 6 11 6 11z"/><circle cx="12" cy="10" r="2"/>'
 };
@@ -671,7 +699,7 @@ V.ep=c=>{
  const e=ep(c.id),s=show(e.show);
  const more=EPS.filter(x=>x.id!==e.id).slice(0,4);
  return `<div class="top"><div class="back"><button class="ib" data-a="back" aria-label="Back">${ic('left')}</button><span>${esc(e.title)}</span></div></div>
- <div class="cover"><img src="${img(e.img)}" alt=""><div class="cbar"><button class="cbtn pri" data-a="play" data-k="${e.id}" aria-label="Play">${ic(isOn(e.id)?'pause':'play')}${isOn(e.id)?'Pause':'Play'}</button><div class="grp"><button class="cbtn icon" data-a="esave" data-id="${e.id}" aria-pressed="${S.sep.has(e.id)}" aria-label="Save episode">${ic('bm')}</button><button class="cbtn" data-a="ig" data-id="${e.id}" aria-label="Share to Instagram Story">${ic('ig')}Story</button></div></div></div>
+ <div class="cover"><img src="${img(e.img)}" alt=""><div class="cbar"><button class="cbtn pri" data-a="play" data-k="${e.id}" aria-label="Play">${ic(isOn(e.id)?'pause':'play')}${isOn(e.id)?'Pause':'Play'}</button><div class="grp"><button class="cbtn icon" data-a="esave" data-id="${e.id}" aria-pressed="${S.sep.has(e.id)}" aria-label="Save episode">${ic('bm2')}</button><button class="cbtn" data-a="ig" data-id="${e.id}" aria-label="Share to Instagram Story">${ic('ig')}Story</button></div></div></div>
  <div class="dbody"><small style="display:flex;justify-content:space-between;color:var(--mute);font-size:11px;font-weight:500"><span>EPISODE</span><span>${e.date}</span></small><h1>${esc(e.title)}</h1><div class="tags">${e.genres.map(g=>`<span class="tag">${esc(g)}</span>`).join('')}</div><p>${esc(e.desc||s.desc)}</p>
  <button class="li" data-a="show" data-id="${s.id}"><img src="${img(s.img)}" alt=""><div class="t"><small>Show</small><b>${esc(s.title)} w/ ${esc(s.host)}</b></div>${ic('right')}</button>
  <div><b style="font-size:16px">Tracklist</b>${(e.tl||[]).length?e.tl.map(([a,b])=>`<div class="track"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join(''):'<p style="color:var(--mute);margin-top:8px">No tracklist published for this episode.</p>'}</div></div>
@@ -683,16 +711,17 @@ const NOTES={
 home:['The live box is now 300px tall. Once scrolled past, it collapses into a sticky live bar (like WorldwideFM’s black listen strip) with play and a Schedule shortcut. Scroll the phone to see it.','Schedule stays directly under the live box.','Genres sit near the top as large chips; tapping one opens filtered results.','The old full-width slider is now the Black Rhino Picks rail: smaller cards that swipe left.','Events (2–3, chosen by the team) and Latest videos rails. The Events rail disappears when fewer than 2 are picked; try the control below.','The mini player and the bottom navigation float over the feed as separate cards, with content scrolling behind them. Solid surfaces, no blur, so it works the same on Android. The listen-back player is a slim bar (Rinse / NTS). Tap it to open the full player, where AirPlay, Cast and a “Join the chat” option for the live stream sit.'],
 radio:['Two versions of this tab are in the Component workbench below, under Radio: the current structure and a proposed one.','Open any show to see the new resident tabs.'],
 schedule:['Rinse-style day strip pinned at the top, showing this week’s real schedule from the website; it opens on today. The continuous scroll is kept: tap a day to jump, and scrolling updates the selected day.','Large start times, end times dimmed, the ON AIR row plays straight from the list. Earlier shows fade and replays are tagged.','Tapping any row, past or upcoming, opens that show’s page; Back returns to the same place in the schedule.','Bookmarks set reminders, as now.','Two ways to show events in the schedule are in the Component workbench below, under Schedule.'],
-explore:['Four ways to organise this tab are in the Component workbench below, under Explore.','Video leaves the bottom bar. Explore holds Video, Events, Read and Schedule, with the same top menu style as Radio.','Video follows the Figma Video section: a featured slider on top, then media cards. Tapping a video opens the full player with the Video / Audio switcher. After you close it, the video keeps playing in the mini player, which is the only play control on the screen, and its card in the list is marked Now playing.','Events lists the radio\'s own events. Read follows the Read template in the Figma file: tag filters and a mixed grid of cards (the web breadcrumb title is dropped). Tap a card to open the article.'],
+explore:['Four ways to organise this tab are in the Component workbench below, under Explore.','Video leaves the bottom bar. Explore holds Video, Events, Read and Schedule, with the same top menu style as Radio.','Video follows the Figma Video section: a featured slider on top, then media cards. Tapping a video opens the full player with a small Video / Audio switch under the grab handle. After you close it, the video keeps playing in the mini player, which is the only play control on the screen, and its card in the list is marked Now playing.','Events lists the radio\'s own events. Read follows the Read template in the Figma file: tag filters and a mixed grid of cards (the web breadcrumb title is dropped). Tap a card to open the article.'],
 search:['Genres reshuffle every time Search opens, per the brief. Switch tabs and come back to see it.','Tapping a genre adds it as a removable chip inside the search field, and the field stays free to search within that genre (“Search in Dub”). Remove it with the x or Backspace.','Three search layouts are in the Component workbench below, under the Search tab: switch between them and type in the field to compare.'],
 account:['Account is now the place for everything you saved: reminders, shows you follow, saved episodes and saved articles, with chips to filter. Removing an item here updates it everywhere.','Settings moved behind the cog in the top right: login details, appearance, notifications, newsletter and delete account, as in the Figma My Account screen.'],
 settings:['Reached from the cog on Account. Appearance (System / Light / Dark) is a real setting in the app; the Light/Dark control below acts as an override.'],
 show:['A new Events tab appears when the resident has uploaded events on the website. Toggle it with the control below.','Info is renamed Bio and shows the artist bio. It needs its own API field instead of the show description.'],
 article:['Article layout follows the Article template in the Figma file: title, hero image, tag with author and date, share and save, lead paragraph, sections with images and pull quotes, “Read more articles about” tags and “Explore other articles”.','The first article uses the real text and images from the file. Type sizes are scaled down a step from the web template to match the app.'],
+player:['The full player matches the shipped app: artwork, EPISODE label and date, title, scrubber, Save / back 30 / Play / forward 30 / Share, then the Tracklist. The brief does not change it.','Brief additions sit outside that layout: a small Video / Audio switch under the grab handle (video episodes only) and a row of small pills under the actions: Story, AirPlay, Cast, and Chat on the live player.','Story share is also the first option inside Share.','Chat is still an open question for the client; the Chat pill is a placeholder.'],
 ep:['The show and episode covers share one action bar: the main action as a light pill on the left (Follow on a show, Play on an episode), secondary actions as dark round buttons on the right (Share; Save and Story). Share to Story stays visible on the image.','The sheet previews the Story card and lets the resident pick a 15 or 30 second music snippet.']
 };
 const COV=[
- ['Native dark mode','Controls','mode'],['Home: scroll down + swipe-left rails','Home','home'],['Live box shrinks, becomes a bar on scroll','Home','home'],['Picks, Events (2–3), Latest videos','Home','home'],['Genres more visible','Home','home'],['Smaller listen-back player','Player','player'],['Schedule: days on top + scroll','Schedule','sched'],['Explore: Video / Events / Read / Schedule','Explore','explore'],['Resident tabs: Events, Info → Bio','Resident','show'],['Share to Instagram Story + snippet','Episode','ig'],['Bottom tabs act as back to top','Any tab','home'],['Randomised genres in Search','Search','search'],['AirPlay / Cast button','Player','player']
+ ['Native dark mode','Controls','mode'],['Home: scroll down + swipe-left rails','Home','home'],['Live box shrinks, becomes a bar on scroll','Home','home'],['Picks, Events (2–3), Latest videos','Home','home'],['Genres more visible','Home','home'],['Smaller listen-back player (mini player; full player unchanged)','Player','player'],['Schedule: days on top + scroll','Schedule','sched'],['Explore: Video / Events / Read / Schedule','Explore','explore'],['Resident tabs: Events, Info → Bio','Resident','show'],['Share to Instagram Story + snippet (Story pill and inside Share)','Episode','ig'],['Bottom tabs act as back to top','Any tab','home'],['Randomised genres in Search','Search','search'],['AirPlay / Cast button (pill row under the actions)','Player','player']
 ];
 
 /* render */
@@ -726,6 +755,14 @@ document.addEventListener('pointerdown',ev=>{
  const mv=m=>set(m.clientX),up=()=>{sc.classList.remove('drag');removeEventListener('pointermove',mv);removeEventListener('pointerup',up)};
  addEventListener('pointermove',mv);addEventListener('pointerup',up);
 });
+document.addEventListener('pointerdown',ev=>{
+ const sc=ev.target.closest('#pscrub');if(!sc||S.p.kind==='live')return;ev.preventDefault();sc.focus();
+ const e=ep(S.p.id);const set=x=>{const r=sc.getBoundingClientRect();S.p.pos=Math.round(Math.max(0,Math.min(1,(x-r.left)/r.width))*e.dur);pUpd();mini()};
+ set(ev.clientX);
+ const mv=m=>set(m.clientX),up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up)};
+ addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);
+});
+document.addEventListener('keydown',ev=>{if(ev.target.id==='pscrub'&&(ev.key==='ArrowLeft'||ev.key==='ArrowRight')){ev.preventDefault();const e=ep(S.p.id);S.p.pos=Math.max(0,Math.min(e.dur,S.p.pos+(ev.key==='ArrowRight'?10:-10)));pUpd();mini()}});
 function refreshPlay(){
  document.querySelectorAll('[data-a=play]').forEach(b=>{const k=b.dataset.k;const on=isOn(k);b.innerHTML=ic(on?(k==='live'?'stop':'pause'):'play')+(b.classList.contains('cbtn')?(on?'Pause':'Play'):'');b.setAttribute('aria-label',on?'Stop':'Play')});
  if($('phone').classList.contains('sheeted')&&S.sheet==='player')playerSheet();
@@ -743,17 +780,38 @@ function onScroll(){
 view.addEventListener('scroll',onScroll,{passive:true});
 
 /* sheets */
-function openSheet(kind){S.sheet=kind;kind==='player'?playerSheet():igSheet();phone.classList.add('sheeted');$('sbody').scrollTop=0}
-function closeSheet(){phone.classList.remove('sheeted');S.sheet=null;clearInterval(S.snipT)}
+function openSheet(kind){S.sheet=kind;kind==='player'?playerSheet():kind==='share'?shareSheet():(($('sheet').classList.remove('pl'),$('sbody').className='sbody'),igSheet());phone.classList.add('sheeted');$('sbody').scrollTop=0;if(kind!=='ig')$('notes').innerHTML=(NOTES.player||[]).map(n=>`<li>${esc(n)}</li>`).join('')}
+function closeSheet(){phone.classList.remove('sheeted');$('notes').innerHTML=(NOTES[cur().v]||[]).map(n=>`<li>${esc(n)}</li>`).join('');S.sheet=null;clearInterval(S.snipT)}
 function playerSheet(){
- const p=S.p,live=p.kind==='live',e=live?null:ep(p.id),s=show(live?LIVE.show:e.show);
- $('sbody').innerHTML=`<b style="font-size:18px">${live?'Live now':e.video?'Video':'Listen back'}</b><div class="vart"><img class="art" src="${img(live?LIVE.img:e.img)}" alt="" ${!live&&e.video&&S.vmode==='audio'?'style="filter:grayscale(1) brightness(.6)"':''}>${!live&&e.video?`<span class="vbadge">${S.vmode==='audio'?'AUDIO ONLY':'VIDEO'}</span>`:''}</div>
- ${!live&&e.video?`<div class="switcher" role="group" aria-label="Playback">${['video','audio'].map(m=>`<button aria-pressed="${S.vmode===m}" data-a="vmode" data-m="${m}">${m==='video'?'Video':'Audio'}</button>`).join('')}</div>`:''}
- <div><b style="font-size:18px;display:block">${esc(live?LIVE.title:e.title)}</b><span style="font-size:14px">Hosted by ${esc(s.host)}</span></div>
- ${live?`<div class="pill" style="font-size:12px"><i class="dot"></i>LIVE · ${LIVE.time}</div>`:`<div><div class="seek"><i style="width:${p.pos/e.dur*100}%"></i></div><div class="times"><span>${t2(p.pos)}</span><span>${t2(e.dur)}</span></div></div>`}
- <div class="ctrls">${live?'':`<button class="ib" data-a="skip" data-d="-15" aria-label="Back 15 seconds">${ic('b15')}</button>`}<button class="main" data-a="play" data-k="${pkey()}" aria-label="Play">${ic(isOn(pkey())?(live?'stop':'pause'):'play')}</button>${live?'':`<button class="ib" data-a="skip" data-d="15" aria-label="Forward 15 seconds">${ic('f15')}</button>`}</div>
- ${live?`<button class="sec2" data-a="toast" data-msg="Chat: open question for this update">Join the chat</button>`:''}<div class="row3"><button class="ib" data-a="fav" data-k="${s.id}" aria-label="Follow show" style="color:${S.fav.has(s.id)?'#9747ff':''}">${ic('heart')}</button><div class="out"><button class="ib" data-a="toast" data-msg="AirPlay: pick a speaker or TV" aria-label="AirPlay">${ic('airplay')}</button><button class="ib" data-a="toast" data-msg="Google Cast: pick a device" aria-label="Cast">${ic('cast')}</button></div>${live?`<button class="ib" data-a="toast" data-msg="System share sheet" aria-label="Share">${ic('share')}</button>`:`<button class="ib" data-a="ig" data-id="${e.id}" aria-label="Share to Story">${ic('ig')}</button>`}</div>
- ${live?'':`<div style="background:var(--surf2);border-radius:12px;padding:14px 16px"><b style="color:var(--mute)">Tracklist</b>${(e.tl||[]).length?e.tl.slice(0,4).map(([a,b])=>`<div class="track"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join(''):'<div class="track"><span>No tracklist published.</span></div>'}</div>`}`;
+ const p=S.p,live=p.kind==='live',e=live?null:ep(p.id);
+ const sb=$('sbody');sb.className='sbody pl';$('sheet').classList.add('pl');
+ const pct=live?0:p.pos/e.dur*100,on=isOn(pkey());
+ const pos=(c)=>`left:${c}%`;
+ const tl=live?[]:(e.tl||[]);
+ const vid=!live&&e.video&&S.vmode==='video';
+ sb.innerHTML=`${!live&&e.video?`<div class="pseg" role="group" aria-label="Playback">${['video','audio'].map(m=>`<button aria-pressed="${S.vmode===m}" data-a="vmode" data-m="${m}">${m==='video'?'Video':'Audio'}</button>`).join('')}</div>`:''}<img class="part${vid?' v':''}" src="${img(live?LIVE.img:e.img)}" alt="">
+ <div class="prow"><span>${live?'LIVE':e.video?'VIDEO':'EPISODE'}</span><span>${live?esc(LIVE.time):esc(e.date)}</span></div>
+ <b class="ptitle">${esc(live?LIVE.title:e.title)}</b>
+ ${live?'':`<div class="pscrub" id="pscrub" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="${e.dur}" aria-valuenow="${Math.round(p.pos)}"><div class="trk"><i style="width:${pct}%"></i></div><b class="knob" style="left:${pct}%"></b></div><div class="ptimes"><span id="ptc">${t2(p.pos)}</span><span>${t2(e.dur)}</span></div>`}
+ <div class="pacts" style="${live?'margin-top:78px':''}">
+  ${live?`<button class="psave" style="${pos(5.9)}" data-a="toast" data-msg="Live shows can’t be saved. The episode appears in Radio once it’s archived." aria-label="Save">${ic('bm2')}</button>`:`<button class="psave" style="${pos(5.9)}" data-a="esave" data-id="${e.id}" aria-pressed="${S.sep.has(e.id)}" aria-label="Save episode">${ic('bm2')}</button>`}
+  ${live?'':`<button style="${pos(28.9)}" data-a="skip" data-d="-30" aria-label="Back 30 seconds">${ic('b30')}</button>`}
+  <button class="pp" style="${pos(48.9)}" data-a="play" data-k="${pkey()}" aria-label="${on?(live?'Stop':'Pause'):'Play'}">${ic(on?(live?'stop':'pause2'):'play')}</button>
+  ${live?'':`<button style="${pos(68.9)}" data-a="skip" data-d="30" aria-label="Forward 30 seconds">${ic('f30')}</button>`}
+  <button style="${pos(93.1)}" data-a="share" aria-label="Share">${ic('share2')}</button>
+ </div>
+ <div class="ppills">${live?'':`<button class="ppill" data-a="ig" data-id="${e.id}">${ic('ig')}Story</button>`}<button class="ppill" data-a="toast" data-msg="AirPlay: pick a speaker or TV">${ic('airplay')}AirPlay</button><button class="ppill" data-a="toast" data-msg="Google Cast: pick a device">${ic('cast')}Cast</button>${live?`<button class="ppill" data-a="toast" data-msg="Chat: open question for this update">${ic('chat')}Chat</button>`:''}</div>
+ ${live?'':`<div class="ptl"><h3>Tracklist</h3>${tl.length?tl.map(([a,b])=>`<div class="pt"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join(''):'<div class="pt"><span>No tracklist published.</span></div>'}</div>`}`;
+}
+function pUpd(){
+ const p=S.p;if(p.kind==='live')return;const e=ep(p.id),sb=$('sbody'),pct=p.pos/e.dur*100;
+ const i=sb.querySelector('.pscrub .trk i'),k=sb.querySelector('.pscrub .knob'),t=$('ptc'),sc=$('pscrub');
+ if(i)i.style.width=pct+'%';if(k)k.style.left=pct+'%';if(t)t.textContent=t2(p.pos);if(sc)sc.setAttribute('aria-valuenow',Math.round(p.pos));
+}
+function shareSheet(){
+ const live=S.p.kind==='live';
+ $('sheet').classList.remove('pl');$('sbody').className='sbody';
+ $('sbody').innerHTML=`<b style="font-size:18px">Share</b><div>${live?'':`<button class="shrow" data-a="ig" data-id="${S.p.id}">${ic('ig')}Instagram Story</button>`}<button class="shrow" data-a="copylink">${ic('link')}Copy link</button><button class="shrow" data-a="toast" data-msg="System share sheet">${ic('share')}More…</button></div>`;
 }
 const BARS=[...Array(48)].map((_,i)=>0.25+0.75*Math.abs(Math.sin(i*1.7)*Math.cos(i*.37)));
 function igSheet(){
@@ -819,7 +877,9 @@ document.addEventListener('click',ev=>{
  else if(a==='video'){S.p={kind:'ep',id:d.id,playing:true,pos:0};S.vmode='video';mini();refreshPlay();if(cur().v==='explore'||cur().v==='show')render(true);openSheet('player')}
  else if(a==='vclose'){S.p={kind:'live',id:null,playing:false,pos:0};render(true)}
  else if(a==='vmode'){S.vmode=d.m;playerSheet()}
- else if(a==='skip'){S.p.pos=Math.max(0,Math.min(ep(S.p.id).dur,S.p.pos+ +d.d));mini();playerSheet()}
+ else if(a==='share')openSheet('share');
+ else if(a==='copylink'){closeSheet();toast('Link copied')}
+ else if(a==='skip'){S.p.pos=Math.max(0,Math.min(ep(S.p.id).dur,S.p.pos+ +d.d));mini();pUpd()}
  else if(a==='player')openSheet('player');
  else if(a==='close')closeSheet();
  else if(a==='ig'){S.igId=d.id;openSheet('ig')}
@@ -831,7 +891,7 @@ document.addEventListener('click',ev=>{
  else if(a==='tools'){H.classList.add('tools');document.querySelector('.panel').scrollTop=0}
 });
 $('scrim').onclick=closeSheet;
-setInterval(()=>{if(S.p.playing&&S.p.kind==='ep'){const e=ep(S.p.id);S.p.pos=Math.min(e.dur,S.p.pos+1);mini();if(S.sheet==='player'){const s=$('sbody').querySelector('.seek i');if(s){s.style.width=S.p.pos/e.dur*100+'%';$('sbody').querySelector('.times span').textContent=t2(S.p.pos)}}}},1000);
+setInterval(()=>{if(S.p.playing&&S.p.kind==='ep'){const e=ep(S.p.id);S.p.pos=Math.min(e.dur,S.p.pos+1);mini();if(S.sheet==='player')pUpd()}},1000);
 
 /* workbench: add a component here with its options and a preview(variant) function */
 const WB=[{k:'genre',name:'Genre tile',where:'Home row and Search grid',opts:[
