@@ -3,7 +3,7 @@
 <head>
 <script>window.BRR_BUILD='app';window.BRR_WB={"genre":"photo","search":"a","sched":"a","radio":"a","explore":"a"};</script>
 <meta charset="utf-8">
-<meta name="viewport" id="vp" content="width=device-width, initial-scale=1">
+<meta name="viewport" id="vp" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -301,9 +301,11 @@ mark{background:none;color:var(--acc)}
 /* app mode: full-screen on a phone, no frame, no panel */
 html.app,html.app body{height:100%;overflow:hidden;background:#0b0b0b;overscroll-behavior:none}
 html.app .stage{display:block;padding:0}
-html.app .pwrap{position:fixed;inset:0;width:auto!important;height:auto!important}
-html.app .phone{width:100%;height:100%;border-radius:0;box-shadow:none;transform:none!important;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html.app .pwrap{position:fixed;inset:0;width:auto!important;height:100%!important;height:100dvh!important}
+html.app .phone{width:100%;height:100%;height:100dvh;border-radius:0;box-shadow:none;transform:none!important;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html.app .island{display:none}
+html.app .phone::after{height:calc(130px + env(safe-area-inset-bottom)*.6)}
+.themeseg{display:flex;gap:4px;padding:4px;margin:0 16px;border-radius:12px;background:var(--surf)}.themeseg button{flex:1;min-height:44px;border-radius:9px;font-size:14px;color:var(--mute)}.themeseg button[aria-checked=true]{background:var(--ink);color:var(--bg);font-weight:700}
 html.app .sbar{height:max(env(safe-area-inset-top),12px);padding:0}html.app .sbar>*{display:none}
 html.app .tabs{bottom:calc(14px + env(safe-area-inset-bottom)*.6)}
 html.app .mini{bottom:calc(86px + env(safe-area-inset-bottom)*.6)}
@@ -642,7 +644,8 @@ V.settings=()=>{const g=(t,rows)=>`<div class="sh" style="padding-top:18px;paddi
  return `<div class="top"><div class="back"><button class="ib" data-a="back" aria-label="Back">${ic('left')}</button><span>Settings</span></div></div>
  ${!APP_BUILD&&document.documentElement.classList.contains('app')?`<div class="list" style="padding-top:10px;padding-bottom:0"><button class="li" style="min-height:52px;padding-left:14px;border:1px dashed var(--acc)" data-a="tools"><div class="t"><b style="font-weight:500">Prototype tools</b><small style="text-transform:none">Variants, notes, light / dark. Not part of the app</small></div>${ic('right')}</button></div>`:''}
  ${g('Login details',[['Email','name@example.com'],['Change email'],['Change password']])}
- ${g('App',[['Appearance','Follows system (light / dark)'],['Notifications','Reminders, new episodes from shows you follow'],['Streaming quality','High']])}
+ <div class="sh" style="padding-top:18px;padding-bottom:6px"><h3 style="font-size:15px;color:var(--mute)">Appearance</h3></div><div class="themeseg" role="radiogroup" aria-label="Appearance">${[['system','System'],['light','Light'],['dark','Dark']].map(([k,l])=>`<button role="radio" aria-checked="${THEME===k}" data-a="theme" data-t="${k}">${l}</button>`).join('')}</div>
+ ${g('App',[['Notifications','Reminders, new episodes from shows you follow'],['Streaming quality','High']])}
  ${g('Newsletter',[['Unsubscribe','Updates from Black Rhino every other week']])}
  ${g('About',[['About Black Rhino Radio'],['Terms and privacy'],['Sign out']])}
  ${g('Danger zone',[['Delete account','You will lose all saved episodes, articles and events',1]])}<div style="height:24px"></div>`};
@@ -679,7 +682,7 @@ schedule:['Rinse-style day strip pinned at the top, showing this week’s real s
 explore:['Four ways to organise this tab are in the Component workbench below, under Explore.','Video leaves the bottom bar. Explore holds Video, Events, Read and Schedule, with the same top menu style as Radio.','Video follows the Figma Video section: a featured slider on top, then media cards. Tapping a video opens the full player with the Video / Audio switcher. After you close it, the video keeps playing in the mini player, which is the only play control on the screen, and its card in the list is marked Now playing.','Events lists the radio\'s own events. Read follows the Read template in the Figma file: tag filters and a mixed grid of cards (the web breadcrumb title is dropped). Tap a card to open the article.'],
 search:['Genres reshuffle every time Search opens, per the brief. Switch tabs and come back to see it.','Tapping a genre adds it as a removable chip inside the search field, and the field stays free to search within that genre (“Search in Dub”). Remove it with the x or Backspace.','Three search layouts are in the Component workbench below, under the Search tab: switch between them and type in the field to compare.'],
 account:['Account is now the place for everything you saved: reminders, shows you follow, saved episodes and saved articles, with chips to filter. Removing an item here updates it everywhere.','Settings moved behind the cog in the top right: login details, appearance, notifications, newsletter and delete account, as in the Figma My Account screen.'],
-settings:['Reached from the cog on Account. Appearance follows the system setting (native dark mode); use the Light/Dark control below to simulate it.'],
+settings:['Reached from the cog on Account. Appearance (System / Light / Dark) is a real setting in the app; the Light/Dark control below acts as an override.'],
 show:['A new Events tab appears when the resident has uploaded events on the website. Toggle it with the control below.','Info is renamed Bio and shows the artist bio. It needs its own API field instead of the show description.'],
 article:['Article layout follows the Article template in the Figma file: title, hero image, tag with author and date, share and save, lead paragraph, sections with images and pull quotes, “Read more articles about” tags and “Explore other articles”.','The first article uses the real text and images from the file. Type sizes are scaled down a step from the web template to match the app.'],
 ep:['The show and episode covers share one action bar: the main action as a light pill on the left (Follow on a show, Play on an episode), secondary actions as dark round buttons on the right (Share; Save and Story). Share to Story stays visible on the image.','The sheet previews the Story card and lets the resident pick a 15 or 30 second music snippet.']
@@ -786,6 +789,7 @@ document.addEventListener('click',ev=>{
  else if(a==='asave'){const on=!S.saved.has(d.id);on?S.saved.add(d.id):S.saved.delete(d.id);b.setAttribute('aria-pressed',on);toast(on?'Saved to your account':'Removed from saved');if(cur().v==='account')render(true)}
  else if(a==='atag')exGo('Read',{tag:d.t});
  else if(a==='settings')push({v:'settings'})
+ else if(a==='theme')setTheme(d.t)
  else if(a==='atab'){S.atab=d.t;render(true)}
  else if(a==='esave'){const on=!S.sep.has(d.id);on?S.sep.add(d.id):S.sep.delete(d.id);b.setAttribute('aria-pressed',on);toast(on?'Saved to your account':'Removed from saved')}
  else if(a==='rtag'){cur().tag=d.t;render(true)}
@@ -859,18 +863,23 @@ $('wbbox').onclick=e=>{const t=e.target.closest('[data-wc]'),u=e.target.closest(
  if(e.target.closest('[data-wreset]')){try{localStorage.removeItem('brrWB')}catch(_){}S.wb={genre:'photo',search:'a',sched:'a',radio:'a',explore:'a'};S.stack.explore=[exRoot()];workbench();render()}
  if(u){S.wb[S.wbc]=u.dataset.wv;try{if(!APP_BUILD)localStorage.setItem('brrWB',JSON.stringify(S.wb))}catch(_){}workbench();if(S.wbc==='search'){S.tab='search';S.stack.search=[{v:'search'}];render()}else if(S.wbc==='radio'){S.tab='radio';S.stack.radio=[{v:'radio',sub:'Latest'}];render()}else if(S.wbc==='sched'){S.smode='programs';exGo('Schedule')}else if(S.wbc==='explore'){S.tab='explore';S.stack.explore=[exRoot()];render()}else{if(cur().v!=='search'&&cur().v!=='home')S.tab='home';render(true)}}};
 /* panel controls */
+let THEME='system';try{const t=localStorage.getItem('brrTheme');if(t==='light'||t==='dark'||t==='system')THEME=t}catch(e){}
+const mqDark=matchMedia('(prefers-color-scheme: dark)');
+function applyTheme(){S.mode=THEME==='system'?(mqDark.matches?'dark':'light'):THEME}
+function setTheme(t){THEME=t;try{localStorage.setItem('brrTheme',t)}catch(e){}applyTheme();syncCtl();if(cur().v==='settings')render(true)}
+mqDark.addEventListener('change',()=>{if(THEME==='system'){applyTheme();syncCtl()}});
 function syncCtl(){
- phone.dataset.mode=S.mode;workbench();$('tc').content=S.mode==='dark'?'#0b0b0b':'#d7d7d7';if(document.documentElement.classList.contains('app'))document.body.style.background=S.mode==='dark'?'#0b0b0b':'#d7d7d7';
+ phone.dataset.mode=S.mode;workbench();$('tc').content=S.mode==='dark'?'#0b0b0b':'#d7d7d7';document.body.style.background=document.documentElement.classList.contains('app')?(S.mode==='dark'?'#0b0b0b':'#d7d7d7'):'';
  document.querySelectorAll('#modeTog button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===S.mode));
  document.querySelectorAll('#evTog button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.ev===S.ev));
  document.querySelectorAll('#resTog button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.res==='1')===S.res));
 }
-$('modeTog').onclick=e=>{const b=e.target.closest('button');if(b){S.mode=b.dataset.mode;syncCtl()}};
+$('modeTog').onclick=e=>{const b=e.target.closest('button');if(b)setTheme(b.dataset.mode)};
 $('evTog').onclick=e=>{const b=e.target.closest('button');if(b){S.ev=+b.dataset.ev;syncCtl();if(cur().v==='home')render(true)}};
 $('resTog').onclick=e=>{const b=e.target.closest('button');if(b){S.res=b.dataset.res==='1';syncCtl();if(cur().v==='show')render(true)}};
 $('cov').innerHTML=COV.map(([t,w,k])=>`<button data-c="${k}"><span>${esc(t)}</span><em>${w}</em></button>`).join('');
 $('cov').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.c;closeSheet();
- if(k==='mode'){S.mode=S.mode==='dark'?'light':'dark';syncCtl();return}
+ if(k==='mode'){setTheme(S.mode==='dark'?'light':'dark');return}
  if(k==='home'){S.tab='home';S.stack.home=[{v:'home'}];render()}
  if(k==='player'){if(S.p.kind==='live')S.p={kind:'ep',id:'e1',playing:true,pos:1458};render();openSheet('player')}
  if(k==='sched')exGo('Schedule');
@@ -885,16 +894,16 @@ $('cov').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.d
 function fit(){if(H.classList.contains('app'))return;const w=$('pwrap');const s=APP_BUILD?Math.min(1,(innerHeight-48)/872,(innerWidth-40)/413):Math.min(1,(innerHeight-48)/872,(innerWidth>640?innerWidth*.5-30:innerWidth-40)/413);phone.style.transform=`scale(${s})`;w.style.width=393*s+'px';w.style.height=852*s+'px'}
 const H=document.documentElement,VP0=$('vp').content;
 function appMode(on){H.classList.toggle('app',on);H.classList.remove('tools');
- $('vp').content=on?'width=393, viewport-fit=cover, user-scalable=no':VP0;
+ if(!APP_BUILD)$('vp').content=on?VP0.replace('width=device-width, initial-scale=1','width=393')+', user-scalable=no':VP0;
  const w=$('pwrap');if(on){phone.style.transform='';w.style.width=w.style.height=''}else fit();
  try{on?sessionStorage.setItem('brrApp','1'):sessionStorage.removeItem('brrApp')}catch(e){}
- render(true)}
+ syncCtl();render(true)}
 $('appOn').onclick=()=>appMode(true);$('appOff').onclick=()=>appMode(false);$('toolsX').onclick=()=>H.classList.remove('tools');
 document.querySelector('.panel').addEventListener('click',e=>{if(H.classList.contains('tools')&&e.target.closest('[data-wv],.cov button'))H.classList.remove('tools')});
 addEventListener('resize',fit);
 {let st=false,mob=false;try{mob=matchMedia('(pointer:coarse)').matches||innerWidth<=700}catch(e){}
  try{st=APP_BUILD&&mob||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true||/[?&]app\b/.test(location.search)||sessionStorage.getItem('brrApp')==='1'}catch(e){}
- if(st){const mq=matchMedia('(prefers-color-scheme: dark)');S.mode=mq.matches?'dark':'light';mq.addEventListener('change',e=>{S.mode=e.matches?'dark':'light';syncCtl()});appMode(true);syncCtl()}else if(APP_BUILD){const mq=matchMedia('(prefers-color-scheme: dark)');S.mode=mq.matches?'dark':'light';mq.addEventListener('change',e=>{S.mode=e.matches?'dark':'light';syncCtl()});fit()}else fit()}
+ if(st||APP_BUILD||THEME!=='system')applyTheme();if(st){appMode(true);syncCtl()}else fit()}
 try{const sv=APP_BUILD?(window.BRR_WB||{}):JSON.parse(localStorage.getItem('brrWB')||'{}');WB.forEach(w=>{if(w.opts.some(o=>o[0]===sv[w.k]))S.wb[w.k]=sv[w.k]})}catch(_){}
 S.stack.explore=[exRoot()];
 syncCtl();render();
