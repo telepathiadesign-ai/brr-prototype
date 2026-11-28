@@ -175,6 +175,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #9747ff;outline-offset:2p
 .ep{display:flex;flex-direction:column;background:var(--surf);border-radius:10px;overflow:hidden;text-align:left;width:100%}
 .ep .im{height:190px;position:relative}
 .ep .meta{padding:10px 12px 12px}
+.ep.hl{outline:3px solid var(--acc);outline-offset:3px;transition:outline-color .5s}
 .tags{display:flex;gap:6px;flex-wrap:wrap}
 .tag{font-size:10px;padding:4px 8px;border:1px solid var(--line);border-radius:4px;text-transform:uppercase;font-weight:500;color:var(--mute)}
 /* schedule */
@@ -522,10 +523,13 @@ const dlab=i=>i===T0?'Today':i===T0+1?'Tomorrow':fmt(DAYS[i],{weekday:'short'});
 const fmt=(d,o)=>d.toLocaleDateString('en-GB',o);
 
 /* state */
-const S={mode:'dark',tab:'home',ev:2,res:true,wb:{hometop:'a',genre:'disc',search:'b',sched:'c',radio:'b',explore:'c'},rg:null,rtype:'All',rsort:'az',smode:'all',wbc:'genre',sscope:'All',gf:null,saved:new Set(['r0']),sep:new Set(['e11','e2']),atab:'All',vmode:'video',recent:['Low Freq','dub techno','jazzunit'],
+const S={mode:'dark',tab:'home',ev:2,res:true,wb:{hometop:'a',genre:'disc',search:'b',sched:'c',radio:'b',explore:'c'},rg:null,rtype:'All',rsort:'az',smode:'all',wbc:'genre',saved:new Set(['r0']),sep:new Set(['e11','e2']),atab:'All',vmode:'video',recent:['Low Freq','dub techno','jazzunit'],
  stack:{home:[{v:'home'}],radio:[{v:'radio',sub:'Latest'}],search:[{v:'search'}],explore:[{v:'explore',sub:'Video'}],account:[{v:'account'}]},
- p:{kind:'live',id:null,playing:false,pos:0},bm:new Set(['0-6','1-5']),fav:new Set(['jazzunit','dim-light']),snip:{start:12,len:15},gq:''};
+ p:{kind:'live',id:null,playing:false,pos:0},bm:new Set(['0-6','1-5']),fav:new Set(['jazzunit','dim-light']),snip:{start:12,len:15},};
 const cur=()=>{const s=S.stack[S.tab];return s[s.length-1]};
+/* search filter state (gf genre, gq query, sscope) lives on the search view entry, so a pushed genre page never leaks into another stack */
+{const D={gf:null,gq:'',sscope:'All'},own=()=>{const c=cur();return c.v==='search'?c:(S._s||(S._s={}))};
+ Object.keys(D).forEach(k=>Object.defineProperty(S,k,{get(){const v=own()[k];return v===undefined?D[k]:v},set(v){own()[k]=v}}))}
 const $=id=>document.getElementById(id);
 const view=$('view'),phone=$('phone');
 const ep=id=>EPS.concat(VIDEOS).find(e=>e.id===id);const show=id=>SHOWS.find(s=>s.id===id);
@@ -561,12 +565,12 @@ V.home=()=>{
  <button class="schedbtn" data-a="go" data-to="schedule">${ic('clock')}Schedule</button>`;
  return `<div class="livebar-anchor"><div class="livebar" id="livebar">${pbtn('live','ib')}<div class="t"><b><span class="pill" style="margin-right:6px"><i class="dot"></i>LIVE</span>${esc(LIVE.title)}</b><small>${LIVE.time}</small></div><button class="ib" data-a="go" data-to="schedule" aria-label="Schedule">${ic('clock')}</button></div></div>
  ${top}
- <div class="sec"><div class="sh"><h3>Browse by genre</h3><button data-a="tab" data-to="search">All genres</button></div>
+ <div class="sec"><div class="sh"><h3>Browse by genre</h3><button data-a="genres">All genres</button></div>
   <div class="chips">${GHOME.map((g,i)=>gtile(g,i)).join('')}</div></div>
  <div class="sec"><div class="sh"><h3>Black Rhino Picks</h3><button data-a="radio">See all</button></div>
   <div class="rail">${PICKS.map(id=>{const e=ep(id);return `<button class="card" data-a="ep" data-id="${e.id}"><div class="im"><img src="${img(e.img)}" alt=""><span class="ov">${esc(e.title)}</span></div><div class="meta"><small>${e.date} · ${esc(show(e.show).title)}</small></div></button>`}).join('')}</div></div>
  ${evs.length>=2?`<div class="sec"><div class="sh"><h3>Events</h3><button data-a="explore" data-sub="Events">See all</button></div>
-  <div class="rail">${evs.map(e=>`<button class="ecard" data-a="explore" data-sub="Events"><div class="im"><img src="${img(e.img)}" alt=""></div><div class="meta"><small class="date">${e.d} · ${esc(e.v)}</small><b>${esc(e.t)}</b></div></button>`).join('')}</div></div>`
+  <div class="rail">${evs.map(e=>`<button class="ecard" data-a="evt" data-ei="${EVENTS.indexOf(e)}"><div class="im"><img src="${img(e.img)}" alt=""></div><div class="meta"><small class="date">${e.d} · ${esc(e.v)}</small><b>${esc(e.t)}</b></div></button>`).join('')}</div></div>`
   :`<div class="sec"><p class="ecount">Events rail hidden: ${evs.length} event${evs.length===1?'':'s'} picked, needs at least 2.</p></div>`}
  <div class="sec"><div class="sh"><h3>Latest videos</h3><button data-a="explore" data-sub="Video">See all</button></div>
   <div class="rail">${VIDEOS.map(v=>`<button class="vcard" data-a="vopen" data-id="${v.id}"><div class="im"><img src="${img(v.img)}" alt="">${vp(v)}<span class="dur">${v.d}</span></div><div class="meta"><b>${esc(v.t)}</b></div></button>`).join('')}</div></div>
@@ -605,11 +609,12 @@ const radioB=c=>{
  if(sub==='Collections')body=`<div class="sh" style="padding-top:8px"><h3>Collections</h3></div>${collGrid()}`;
  return `<div class="top"><div class="seg" role="tablist">${['Latest','Shows','Collections'].map(x=>`<button role="tab" aria-selected="${sub===x}" data-a="sub" data-sub="${x}">${x}</button>`).join('')}</div></div>${body}<div style="height:20px"></div>`;
 };
-V.radio=c=>S.wb.radio==='b'?radioB(c):radioA(c);
+const drillBack=(h,label)=>h.replace(/<div class="top"([^>]*)>/,`<div class="top"$1><div class="back"><button class="ib" data-a="back" aria-label="Back">${ic('left')}</button><span>${label}</span></div>`);
+V.radio=c=>{const h=S.wb.radio==='b'?radioB(c):radioA(c);return c.drill?drillBack(h,'Radio'):h};
 const curV=()=>S.p.kind==='ep'&&ep(S.p.id).video?ep(S.p.id):null;
 const mcard=v=>`<button class="ep" data-a="vopen" data-id="${v.id}"><div class="im" style="height:236px"><img src="${img(v.img)}" alt="">${vp(v)}<span class="dur">${v.d}</span></div><div class="meta"><small style="display:flex;justify-content:space-between"><span>Video</span><span>${v.date}</span></small><b>${esc(v.t)}</b><div class="tags">${v.genres.map(g=>`<span class="tag">${esc(g)}</span>`).join('')}</div></div></button>`;
 const vdock=()=>{const v=curV();return v?`<div class="vdock"><div class="vscreen"><img src="${img(v.img)}" alt="">${pbtn(v.id,'bigbtn','pause')}<button class="ib vx" data-a="vclose" aria-label="Close video">${ic('x')}</button><button class="ib vfs" data-a="player" aria-label="Open full player">${ic('up')}</button></div><div class="vmeta"><b>${esc(v.t)}</b><small>Video · ${v.date} · ${v.d}</small></div></div>`:''};
-const evCard=e=>`<div class="ep"><div class="im" style="height:${String(e.img).startsWith('real/')?420:200}px"><img src="${img(e.img)}" alt=""></div><div class="meta"><small class="date">${e.d}</small><b>${esc(e.t)}</b><small style="text-transform:none;display:flex;gap:4px;align-items:center">${ic('pin').replace('class="ic','style="width:14px;height:14px" class="ic')}${esc(e.v)}</small>${EVX[e.t]?`<p style="margin:6px 0 0;font-size:13px;line-height:1.4;color:var(--mute)">${esc(EVX[e.t])}</p>`:''}</div></div>`;
+const evCard=e=>`<div class="ep" id="ev${EVENTS.indexOf(e)}"><div class="im" style="height:${String(e.img).startsWith('real/')?420:200}px"><img src="${img(e.img)}" alt=""></div><div class="meta"><small class="date">${e.d}</small><b>${esc(e.t)}</b><small style="text-transform:none;display:flex;gap:4px;align-items:center">${ic('pin').replace('class="ic','style="width:14px;height:14px" class="ic')}${esc(e.v)}</small>${EVX[e.t]?`<p style="margin:6px 0 0;font-size:13px;line-height:1.4;color:var(--mute)">${esc(EVX[e.t])}</p>`:''}</div></div>`;
 const exRoot=()=>({a:{v:'explore',sub:'Video'},b:{v:'explore',sub:'All'},c:{v:'explore',sub:'Hub'},d:{v:'explore',sub:'Feed',ft:'All'}})[S.wb.explore];
 const exGo=(sub,x)=>{const m=S.wb.explore;S.tab='explore';
  if(m==='c')S.stack.explore=sub==='Schedule'?[exRoot(),{v:'schedule'}]:[exRoot(),{v:'explore',sub,drill:1,...x}];
@@ -619,7 +624,7 @@ const exGo=(sub,x)=>{const m=S.wb.explore;S.tab='explore';
 const exSh=(t,sub,n)=>`<div class="sh" style="padding-top:20px"><h3>${t}</h3><button data-a="exsee" data-sub="${sub}">${n||'See all'}</button></div>`;
 const rcS=x=>`<button class="rcard" style="width:230px" data-a="article" data-id="${x.id}"><img src="${img(x.img)}" alt="" style="aspect-ratio:233/164"><small style="font-size:10px;color:var(--mute);text-transform:uppercase;font-weight:500">${x.tag} · ${x.date}</small><b>${esc(x.t)}</b></button>`;
 const exOnAir=()=>`<div class="list" style="gap:6px;padding-top:6px"><div class="li">${pbtn('live','ib')}<div class="t"><small><span class="pill"><i class="dot"></i>ON AIR</span> · ${LIVE.time}</small><b>${esc(LIVE.title)}</b></div></div>${NEXT.map(n=>`<button class="li" data-a="exsee" data-sub="Schedule" style="min-height:52px;padding-left:14px"><div class="t"><small>${n.k} · ${n.time}</small><b>${esc(n.title)}</b></div></button>`).join('')}</div>`;
-const exRails=()=>`${exSh('Upcoming events','Events')}<div class="rail">${EVENTS.map(e=>`<button class="ecard" data-a="exsee" data-sub="Events"><div class="im"><img src="${img(e.img)}" alt=""></div><div class="meta"><small class="date">${e.d} · ${esc(e.v)}</small><b>${esc(e.t)}</b></div></button>`).join('')}</div>
+const exRails=()=>`${exSh('Upcoming events','Events')}<div class="rail">${EVENTS.map(e=>`<button class="ecard" data-a="evt" data-ei="${EVENTS.indexOf(e)}"><div class="im"><img src="${img(e.img)}" alt=""></div><div class="meta"><small class="date">${e.d} · ${esc(e.v)}</small><b>${esc(e.t)}</b></div></button>`).join('')}</div>
  ${exSh('Latest videos','Video')}<div class="rail">${VIDEOS.slice(0,5).map(v=>`<button class="vcard" data-a="vopen" data-id="${v.id}"><div class="im"><img src="${img(v.img)}" alt="">${vp(v)}<span class="dur">${v.d}</span></div><div class="meta"><b>${esc(v.t)}</b></div></button>`).join('')}</div>
  ${exSh('Read','Read')}<div class="rail">${READ.slice(0,5).map(rcS).join('')}</div>`;
 const exBody=c=>{
@@ -634,7 +639,7 @@ const exBody=c=>{
  if(sub==='All')body=`<div class="sh" style="padding-top:8px;padding-bottom:6px"><h3>Today on Black Rhino</h3><button data-a="exsee" data-sub="Schedule">Full schedule</button></div>${exOnAir()}${exRails()}`;
  if(sub==='Hub'){const tl=(k,l,m,im)=>`<button class="xtile" data-a="exsee" data-sub="${k}"><img src="${img(im)}" alt=""><span><b>${l}</b><small>${m}</small></span></button>`;
   body=`<div class="back" style="padding-left:16px;font-size:22px"><span>Explore</span></div><div class="xgrid">${tl('Video','Video',VIDEOS.length+' sessions',VIDEOS[0].img)}${tl('Events','Events',EVENTS.length+' upcoming',EVENTS[0].img)}${tl('Read','Read',READ.length+' stories',READ[0].img)}${tl('Schedule','Schedule','On air: '+esc(LIVE.title),LIVE.img)}</div>
-  <div class="sh" style="padding-top:22px"><h3>New this week</h3></div><div class="list" style="gap:6px">${[['Event',EVENTS[0].t,EVENTS[0].d+' · '+EVENTS[0].v,EVENTS[0].img,'data-a="exsee" data-sub="Events"'],['Video',VIDEOS[0].t,VIDEOS[0].date+' · '+VIDEOS[0].d,VIDEOS[0].img,`data-a="vopen" data-id="${VIDEOS[0].id}"`],['Read',READ[0].t,READ[0].tag+' · '+READ[0].date,READ[0].img,`data-a="article" data-id="${READ[0].id}"`],['Video',VIDEOS[1].t,VIDEOS[1].date+' · '+VIDEOS[1].d,VIDEOS[1].img,`data-a="vopen" data-id="${VIDEOS[1].id}"`],['Read',READ[1].t,READ[1].tag+' · '+READ[1].date,READ[1].img,`data-a="article" data-id="${READ[1].id}"`]].map(([k,t,m,im,at])=>`<${k==='Video'?'div role="button" tabindex="0"':'button'} class="li" ${at}><img src="${img(im)}" alt=""><div class="t"><small><span style="color:var(--acc);font-weight:700">${k}</span> · ${esc(m)}</small><b style="white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden">${esc(t)}</b></div>${k==='Video'?vrow(VIDEOS.find(x=>x.img===im)):''}</${k==='Video'?'div':'button'}>`).join('')}</div>`}
+  <div class="sh" style="padding-top:22px"><h3>New this week</h3></div><div class="list" style="gap:6px">${[['Event',EVENTS[0].t,EVENTS[0].d+' · '+EVENTS[0].v,EVENTS[0].img,'data-a="evt" data-ei="0"'],['Video',VIDEOS[0].t,VIDEOS[0].date+' · '+VIDEOS[0].d,VIDEOS[0].img,`data-a="vopen" data-id="${VIDEOS[0].id}"`],['Read',READ[0].t,READ[0].tag+' · '+READ[0].date,READ[0].img,`data-a="article" data-id="${READ[0].id}"`],['Video',VIDEOS[1].t,VIDEOS[1].date+' · '+VIDEOS[1].d,VIDEOS[1].img,`data-a="vopen" data-id="${VIDEOS[1].id}"`],['Read',READ[1].t,READ[1].tag+' · '+READ[1].date,READ[1].img,`data-a="article" data-id="${READ[1].id}"`]].map(([k,t,m,im,at])=>`<${k==='Video'?'div role="button" tabindex="0"':'button'} class="li" ${at}><img src="${img(im)}" alt=""><div class="t"><small><span style="color:var(--acc);font-weight:700">${k}</span> · ${esc(m)}</small><b style="white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden">${esc(t)}</b></div>${k==='Video'?vrow(VIDEOS.find(x=>x.img===im)):''}</${k==='Video'?'div':'button'}>`).join('')}</div>`}
  if(sub==='Feed'){const ft=c.ft||'All';const lab=(k,h)=>`<div class="xlab">${k}</div>${h}`;
   const rcB=a=>`<div style="padding:0 0px">${`<button class="rcard big" data-a="article" data-id="${a.id}"><img src="${img(a.img)}" alt="" style="aspect-ratio:16/9"><small style="display:flex;justify-content:space-between;font-size:10px;color:var(--mute);text-transform:uppercase;font-weight:500"><span>${a.tag}</span><span>${a.date}</span></small><b>${esc(a.t)}</b></button>`}</div>`;
   const E=EVENTS.map(e=>['Events',evCard(e)]),Vd=VIDEOS.map(v=>['Video',mcard(v)]),Rd=READ.map(a=>['Read',rcB(a)]);
@@ -649,17 +654,17 @@ V.explore=c=>{
  if(sub==='Feed')return `<div class="top"><div class="chips" style="padding-top:8px;padding-bottom:10px">${['All','Video','Events','Read'].map(t=>`<button class="chip ${t===(c.ft||'All')?'on':''}" data-a="xft" data-t="${t}">${t}</button>`).join('')}</div></div>${body}`;
  return `<div class="top">${seg(m==='b'?['All','Video','Events','Read','Schedule']:['Video','Events','Read','Schedule'])}${sub==='Schedule'?dayTabs():''}</div>${body}`;
 };
-const SEV=[{di:T0+1,time:'22:00 - 04:00',t:'Black Rhino Residency: IZCO & Camille Munn',v:'Control Club',img:'crowd'},{di:T0+4,time:'20:00 - 02:00',t:'ALT Jazz: Ill Considered',v:'Control Club',img:'portrait'}];
+const SEV=[{ei:0,di:T0+1,time:'22:00 - 04:00',t:'Black Rhino Residency: IZCO & Camille Munn',v:'Control Club',img:'crowd'},{ei:1,di:T0+4,time:'20:00 - 02:00',t:'ALT Jazz: Ill Considered',v:'Control Club',img:'portrait'}];
 const evOn=i=>S.wb.sched!=='a'?SEV.filter(e=>e.di===i):[];
 const evMode=()=>S.wb.sched==='c'&&S.smode==='events';
 const dayTabs=()=>`<div class="days" id="days">${DAYS.map((d,i)=>{const n=evOn(i).length;return `<button class="day ${evMode()&&!n?'off':''}" role="tab" aria-selected="${i===T0}" data-a="day" data-i="${i}" ${n?`aria-label="${dlab(i)} ${d.getDate()}, event"`:''}><span>${dlab(i)}</span><b>${d.getDate()}</b>${S.wb.sched==='a'?'':`<i class="evd" ${n?'':'style="visibility:hidden"'}></i>`}</button>`}).join('')}</div>${S.wb.sched==='c'?`<div class="chips" style="padding:0 10px 10px">${[['all','All'],['programs','Programs'],['events','Events '+SEV.length]].map(([m,l])=>`<button class="chip ${S.smode===m?'on':''}" data-a="smode" data-m="${m}">${l}</button>`).join('')}</div>`:''}`;
-const evrow=e=>`<button class="evrow" data-a="explore" data-sub="Events"><img src="${img(e.img)}" alt=""><div class="t"><span class="evtag">EVENT</span><span class="tm">${e.time.split(' - ')[0]} <span>${e.time.split(' - ')[1]}</span></span><b>${esc(e.t)}</b><small style="text-transform:none;display:flex;gap:4px;align-items:center">${ic('pin').replace('class="ic','style="width:14px;height:14px" class="ic')}${esc(e.v)}</small></div>${ic('right')}</button>`;
+const evrow=e=>`<button class="evrow" data-a="evt" data-ei="${e.ei}"><img src="${img(e.img)}" alt=""><div class="t"><span class="evtag">EVENT</span><span class="tm">${e.time.split(' - ')[0]} <span>${e.time.split(' - ')[1]}</span></span><b>${esc(e.t)}</b><small style="text-transform:none;display:flex;gap:4px;align-items:center">${ic('pin').replace('class="ic','style="width:14px;height:14px" class="ic')}${esc(e.v)}</small></div>${ic('right')}</button>`;
 const dayHead=(d,i)=>`${i===T0?'Today / ':''}${fmt(d,{weekday:'long',day:'numeric',month:'short'})}`;
 const mixRows=(i,fn)=>{const evs=S.wb.sched==='c'&&S.smode==='all'?evOn(i):[],tl=e=>e.time?e.time.split(' - ')[0]:'',out=[],done=new Set();
  const nt=evs.filter(e=>!tl(e));if(nt.length)out.push('<div class="tz" style="padding-bottom:4px">Events</div>'+nt.map(evrow).join(''));
  WEEK[i].forEach((row,j)=>{evs.forEach(e=>{if(tl(e)&&!done.has(e)&&tl(e)<=row[0]){done.add(e);out.push(evrow(e))}});out.push(fn(row,j))});
  evs.forEach(e=>{if(tl(e)&&!done.has(e))out.push(evrow(e))});return out};
-const schedule=()=>evMode()?`<div class="tz">Black Rhino events in the next ${DAYS.length-T0} days</div>${DAYS.map((d,i)=>evOn(i).length?`<div class="dayh" id="dh${i}">${dayHead(d,i)}</div><div class="list" style="gap:12px">${evOn(i).map(e=>`<button class="ep" data-a="explore" data-sub="Events"><div class="im" style="height:${String(e.img).startsWith('real/')?420:200}px"><img src="${img(e.img)}" alt=""></div><div class="meta"><small class="date">${e.time}</small><b>${esc(e.t)}</b><small style="text-transform:none">${esc(e.v)}</small></div></button>`).join('')}</div>`:'').join('')}<div style="height:200px"></div>`
+const schedule=()=>evMode()?`<div class="tz">Black Rhino events in the next ${DAYS.length-T0} days</div>${DAYS.map((d,i)=>evOn(i).length?`<div class="dayh" id="dh${i}">${dayHead(d,i)}</div><div class="list" style="gap:12px">${evOn(i).map(e=>`<button class="ep" data-a="evt" data-ei="${e.ei}"><div class="im" style="height:${String(e.img).startsWith('real/')?420:200}px"><img src="${img(e.img)}" alt=""></div><div class="meta"><small class="date">${e.time}</small><b>${esc(e.t)}</b><small style="text-transform:none">${esc(e.v)}</small></div></button>`).join('')}</div>`:'').join('')}<div style="height:200px"></div>`
  :`<div class="tz">Displayed in your timezone: Europe/Bucharest</div>${DAYS.map((d,i)=>`<div class="dayh" id="dh${i}">${dayHead(d,i)}${S.wb.sched==='c'&&S.smode==='programs'&&evOn(i).length?`<button class="evlink" data-a="smode" data-m="events">${evOn(i).length} event · ${esc(evOn(i)[0].t)} ›</button>`:''}</div>${mixRows(i,(row,j)=>{const k=i+'-'+j;const live=i===T0&&j===LJ;const past=i===T0&&j<LJ;const sw=show(slug(row[2]));const nm=slotName(row);const a=row[0],b=row[1];
  return `<div class="slot" ${past?'style="opacity:.6"':''}><button class="slotb" data-a="show" data-id="${sw.id}" aria-label="${esc(nm)}, open show"><img src="${img(sw.img)}" alt=""><div class="t">${live?'<span class="onair"><i></i>ON AIR</span>':''}<span class="tm">${a} <span>${b}</span>${row[5]&&!live?' <span class="rp">Replay</span>':''}</span><b>${esc(nm)}</b></div></button>${live?`<button class="rplay" data-a="play" data-k="live" data-pk="live" aria-label="${plab('live')}">${ic(pic('live'))}</button>`:past?'':`<button class="ib bm" aria-label="Remind me" aria-pressed="${S.bm.has(k)}" data-a="bm" data-k="${k}">${ic('bm')}</button>`}</div>`}).join('')}${S.wb.sched==='b'?evOn(i).map(evrow).join(''):''}`).join('')}<div style="height:200px"></div>`;
 V.schedule=()=>`<div class="top"><div class="back"><button class="ib" data-a="back" aria-label="Back">${ic('left')}</button><span>Schedule</span></div>${dayTabs()}</div>${schedule()}`;
@@ -697,7 +702,7 @@ const searchC=()=>{
  <div class="sh" style="padding-top:12px"><h3>Trending shows</h3></div><div class="rail">${SHOWS.map(x=>`<button class="card" style="width:140px" data-a="show" data-id="${x.id}"><div class="im" style="width:140px;height:140px"><img src="${img(x.img)}" alt=""></div><div class="meta"><b>${esc(x.title)}</b><small style="text-transform:none">w/ ${esc(x.host)}</small></div></button>`).join('')}</div>
  <div class="sh" style="padding-top:22px"><h3>Genres</h3><button data-a="shuffle">Shuffle</button></div><div class="cloud">${S.gorder.map(g=>`<button class="chip" data-a="genre" data-g="${esc(g)}">${esc(g)}</button>`).join('')}</div>`}`;
 };
-V.search=()=>({a:searchA,b:searchB,c:searchC})[S.wb.search]();
+V.search=c=>{const h=({a:searchA,b:searchB,c:searchC})[S.wb.search]();return c.drill?drillBack(h,'Search'):h};
 V.article=c=>{
  const a=READ.find(x=>x.id===c.id),saved=S.saved.has(a.id);
  const blocks=a.full?ARTICLE:a.body?a.body.split('\n').filter(x=>x.trim().length>40).map((x,i)=>i===0?{lead:x}:{p:x}).slice(0,6).flatMap((b,i)=>i===1?[{img:a.img},b]:[b]).concat([{p:'Continues on the website; the app would load the full text.'}]):[{lead:a.ex||'Photo gallery from the night.'},{p:'The full article loads from the website’s Read section. This screen shows the template with the real title, date and opening lines.'},{img:a.img},{h:'Section heading'},{p:'Body text sits here at reading size, with images, pull quotes and sub-headings between paragraphs, as in the article template.'}];
@@ -783,6 +788,7 @@ function render(keepScroll){
  if(!keepScroll&&c.y==null&&$('dh'+T0)){view.scrollTop=$('dh'+T0).offsetTop-view.querySelector('.top').offsetHeight+2}
  $('tabs').innerHTML=[['home','Home','home'],['radio','Radio','radio'],['search','Search','search'],['explore','Explore','explore'],['account','Account','user']].map(([k,l,i])=>`<button class="tab" data-a="tab" data-to="${k}" ${S.tab===k?'aria-current="page"':''}>${ic(i)}${l}</button>`).join('');
  $('notes').innerHTML=(NOTES[c.v]||[]).map(n=>`<li>${esc(n)}</li>`).join('');
+ if(!keepScroll&&c.hl!=null&&!c.hd){c.hd=1;const el=$('ev'+c.hl);if(el){const t=view.querySelector('.top');view.scrollTop=Math.max(0,el.offsetTop-(t?t.offsetHeight:0)-12);el.classList.add('hl');setTimeout(()=>el.classList.remove('hl'),2200)}}
  mini();onScroll();
  wire('hero','dots','slide');wire('vhero','vdots','vslide');
  const q=$('q');if(q){q.onkeydown=e=>{if(e.key==='Backspace'&&!q.value&&S.gf){S.gf=null;render();$('q').focus()}};q.oninput=()=>{S.gq=q.value;const p=q.selectionStart;render(true);const n=$('q');n.focus();n.setSelectionRange(p,p)}}
@@ -891,6 +897,8 @@ function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clear
 
 /* navigation */
 function push(o){const st=S.stack[S.tab];st[st.length-1].y=view.scrollTop;st.push(o);render()}
+/* content link to an Explore section: always a drill-in page pushed on the CURRENT tab */
+function xgo(sub,x){sub==='Schedule'?push({v:'schedule'}):push({v:'explore',sub,drill:1,...x})}
 function goTab(t){
  if(S.tab===t){const st=S.stack[t];if(st.length>1){S.stack[t]=[st[0]];st[0].y=0;render()}else view.scrollTo({top:0,behavior:'smooth'});return}
  S.tab=t;if(t==='search'){shuffleGenres()}render();
@@ -911,17 +919,18 @@ document.addEventListener('click',ev=>{
  else if(a==='sub'){cur().sub=d.sub;cur().y=0;S.lastDay=null;render()}
  else if(a==='article')push({v:'article',id:d.id})
  else if(a==='asave'){const on=!S.saved.has(d.id);on?S.saved.add(d.id):S.saved.delete(d.id);b.setAttribute('aria-pressed',on);toast(on?'Saved to your account':'Removed from saved');if(cur().v==='account')render(true)}
- else if(a==='atag')exGo('Read',{tag:d.t});
+ else if(a==='atag')xgo('Read',{tag:d.t});
+ else if(a==='evt')push({v:'explore',sub:'Events',drill:1,hl:+d.ei});
+ else if(a==='genres'){shuffleGenres();push({v:'search',drill:1})}
  else if(a==='settings')push({v:'settings'})
  else if(a==='theme')setTheme(d.t)
  else if(a==='atab'){S.atab=d.t;render(true)}
  else if(a==='esave'){const on=!S.sep.has(d.id);on?S.sep.add(d.id):S.sep.delete(d.id);b.setAttribute('aria-pressed',on);toast(on?'Saved to your account':'Removed from saved')}
  else if(a==='rtag'){cur().tag=d.t;render(true)}
- else if(a==='radio'){S.tab='radio';S.stack.radio=[{v:'radio',sub:'Latest'}];render()}
- else if(a==='explore')exGo(d.sub);
- else if(a==='exsee'){const m=S.wb.explore;if(m==='c'){d.sub==='Schedule'?push({v:'schedule'}):push({v:'explore',sub:d.sub,drill:1})}else if(m==='d'){if(d.sub==='Schedule')push({v:'schedule'});else{cur().ft=d.sub;cur().y=0;render()}}else{cur().sub=d.sub;cur().y=0;S.lastDay=null;render()}}
+ else if(a==='radio')push({v:'radio',sub:'Latest',drill:1})
+ else if(a==='explore'||a==='exsee')xgo(d.sub)
  else if(a==='xft'){cur().ft=d.t;cur().y=0;render()}
- else if(a==='genre'){S.tab='search';S.stack.search=[{v:'search'}];S.gf=d.g;S.gq='';S.sscope='All';render()}
+ else if(a==='genre')push({v:'search',drill:1,gf:d.g,gq:'',sscope:'All'})
  else if(a==='gclear'){S.gf=null;S.sscope='All';render();const n=$('q');n&&n.focus()}
  else if(a==='sclear'){S.gq='';S.sscope='All';render();const n=$('q');n&&n.focus()}
  else if(a==='sq'){S.gq=d.q;render()}
