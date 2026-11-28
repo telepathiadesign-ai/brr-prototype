@@ -45,6 +45,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #9747ff;outline-offset:2p
 .tab[aria-current=page]{color:var(--ink);font-weight:700;background:var(--surf2)}.tab[aria-current=page] .ic{color:var(--acc)}
 /* mini player */
 .mini{position:absolute;left:12px;right:12px;bottom:86px;height:56px;border-radius:14px;border:1px solid var(--line);overflow:hidden;display:flex;align-items:center;gap:8px;background:var(--surf2);padding-right:4px;z-index:5;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.phone[data-mode=light] .mini{background:#f2f2f2;border-color:#c4c4c4;box-shadow:0 8px 24px rgba(0,0,0,.14)}
 .scrub{position:absolute;left:0;right:0;bottom:0;height:16px;display:flex;align-items:flex-end;touch-action:none;cursor:pointer;z-index:2}
 .scrub::before{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--line)}
 .mini .prog{position:absolute;left:0;bottom:0;height:3px;background:var(--acc);z-index:1}
