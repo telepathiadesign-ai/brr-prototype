@@ -843,12 +843,13 @@ const WB=[{k:'genre',name:'Genre tile',where:'Home row and Search grid',opts:[
 function workbench(){
  const c=WB.find(x=>x.k===S.wbc);
  $('wtabs').innerHTML=WB.map(x=>`<button aria-pressed="${x.k===S.wbc}" data-wc="${x.k}">${esc(x.name)}</button>`).join('');
- $('wopts').innerHTML=`<small style="display:block;color:var(--pm);font-size:12px;margin-bottom:4px">Used in: ${esc(c.where)}. Pick one to apply it in the phone.</small>`+c.opts.map(([v,n,d])=>`<div class="wopt"><div class="hd"><div>${esc(n)}<small>${esc(d)}</small></div><button class="use" aria-pressed="${S.wb[c.k]===v}" data-wv="${v}">${S.wb[c.k]===v?'In use':'Use'}</button></div>${c.preview?`<div class="pv" data-mode="${S.mode}" inert>${c.preview(v)}</div>`:''}</div>`).join('');
+ $('wopts').innerHTML=`<small style="display:block;color:var(--pm);font-size:12px;margin-bottom:4px">Used in: ${esc(c.where)}. Pick one to apply it in the phone. Your picks are remembered on this device.</small>`+c.opts.map(([v,n,d])=>`<div class="wopt"><div class="hd"><div>${esc(n)}<small>${esc(d)}</small></div><button class="use" aria-pressed="${S.wb[c.k]===v}" data-wv="${v}">${S.wb[c.k]===v?'In use':'Use'}</button></div>${c.preview?`<div class="pv" data-mode="${S.mode}" inert>${c.preview(v)}</div>`:''}</div>`).join('')+`<button data-wreset style="margin-top:10px;padding:6px 0;font-size:13px;color:var(--pm);text-decoration:underline;min-height:36px">Reset to original</button>`;
 }
 $('wbbox').onclick=e=>{const t=e.target.closest('[data-wc]'),u=e.target.closest('[data-wv]');
  if(u&&innerWidth<=640)$('pwrap').scrollIntoView({behavior:'smooth'});
  if(t){S.wbc=t.dataset.wc;workbench()}
- if(u){S.wb[S.wbc]=u.dataset.wv;workbench();if(S.wbc==='search'){S.tab='search';S.stack.search=[{v:'search'}];render()}else if(S.wbc==='radio'){S.tab='radio';S.stack.radio=[{v:'radio',sub:'Latest'}];render()}else if(S.wbc==='sched'){S.smode='programs';exGo('Schedule')}else if(S.wbc==='explore'){S.tab='explore';S.stack.explore=[exRoot()];render()}else{if(cur().v!=='search'&&cur().v!=='home')S.tab='home';render(true)}}};
+ if(e.target.closest('[data-wreset]')){try{localStorage.removeItem('brrWB')}catch(_){}S.wb={genre:'photo',search:'a',sched:'a',radio:'a',explore:'a'};S.stack.explore=[exRoot()];workbench();render()}
+ if(u){S.wb[S.wbc]=u.dataset.wv;try{localStorage.setItem('brrWB',JSON.stringify(S.wb))}catch(_){}workbench();if(S.wbc==='search'){S.tab='search';S.stack.search=[{v:'search'}];render()}else if(S.wbc==='radio'){S.tab='radio';S.stack.radio=[{v:'radio',sub:'Latest'}];render()}else if(S.wbc==='sched'){S.smode='programs';exGo('Schedule')}else if(S.wbc==='explore'){S.tab='explore';S.stack.explore=[exRoot()];render()}else{if(cur().v!=='search'&&cur().v!=='home')S.tab='home';render(true)}}};
 /* panel controls */
 function syncCtl(){
  phone.dataset.mode=S.mode;workbench();$('tc').content=S.mode==='dark'?'#0b0b0b':'#d7d7d7';if(document.documentElement.classList.contains('app'))document.body.style.background=S.mode==='dark'?'#0b0b0b':'#d7d7d7';
@@ -885,6 +886,8 @@ document.querySelector('.panel').addEventListener('click',e=>{if(H.classList.con
 addEventListener('resize',fit);
 {let st=false;try{st=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true||/[?&]app\b/.test(location.search)||sessionStorage.getItem('brrApp')==='1'}catch(e){}
  if(st){const mq=matchMedia('(prefers-color-scheme: dark)');S.mode=mq.matches?'dark':'light';mq.addEventListener('change',e=>{S.mode=e.matches?'dark':'light';syncCtl()});appMode(true);syncCtl()}else fit()}
+try{const sv=JSON.parse(localStorage.getItem('brrWB')||'{}');WB.forEach(w=>{if(w.opts.some(o=>o[0]===sv[w.k]))S.wb[w.k]=sv[w.k]})}catch(_){}
+S.stack.explore=[exRoot()];
 syncCtl();render();
 }
 </script>
