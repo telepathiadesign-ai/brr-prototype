@@ -469,6 +469,9 @@ const etitle=e=>e.s+(e.h?' w/ '+e.h:'')+(e.g?' & '+e.g:'');
 let en=0;const mkEp=e=>{const sh=addShow(e.s,e.h,e.gn);const im=R('ep:'+e.s+'|'+e.d,IMGS[(en+2)%IMGS.length]);if(im.startsWith('real/')&&!sh.real){sh.img=im;sh.real=1}const x=EPX[e.s+'|'+e.d]||{};if(x.sd&&sh.desc.startsWith('Show description'))sh.desc=x.sd;return {id:'e'+(++en),show:sh.id,title:etitle(e),date:e.d,img:im,desc:x.d||'',tl:x.tl||[],dur:en%3?3600:7200,genres:e.gn}};
 const EPS=RAWEP.latest.map(mkEp);const PICKS=RAWEP.picks.map(e=>{const x=mkEp(e);EPS.push(x);return x.id});RAWEP.extra.forEach(e=>EPS.push(mkEp(e)));
 const VIDEOS=RAWEP.videos.map((e,i)=>{const sh=addShow(e.s,e.h,e.gn);const dur=[3540,3605,7180,3590,3480,3615][i];const im=R('vid:'+e.s+'|'+e.d,IMGS[(i+6)%IMGS.length]);if(!sh.real){sh.img=im;sh.real=1}const x=EPX[e.s+'|'+e.d]||{};if(x.sd&&sh.desc.startsWith('Show description'))sh.desc=x.sd;return {id:'v'+(i+1),t:etitle(e),title:etitle(e),img:im,desc:x.d||'',tl:x.tl||[],d:(dur>=3600?Math.floor(dur/3600)+':':'')+String(Math.floor(dur%3600/60)).padStart(dur>=3600?2:1,'0')+':'+String(dur%60).padStart(2,'0'),dur,date:e.d,show:sh.id,genres:e.gn,video:true}});
+const VID_OF={},EP_OF={};EPS.forEach(x=>{const v=VIDEOS.find(y=>y.show===x.show&&y.date===x.date);if(v){VID_OF[x.id]=v.id;EP_OF[v.id]=x.id}});
+const hasVideo=id=>!!id&&(/^v\d+$/.test(id)||!!VID_OF[id]);
+const sameMedia=(a,b)=>a===b||VID_OF[a]===b||EP_OF[a]===b;
 const WD=['Sat','Sun','Mon','Tue','Wed','Thu'];
 WEEK.forEach((day,i)=>day.forEach(([a,b,t,h])=>{const sh=addShow(t,h);if(!sh.sched)sh.sched='Next: '+WD[i]+', '+a}));
 const EVENTS=[{t:'Black Rhino Residency: IZCO & Camille Munn (Brighter Days Family)',d:'Sat 5 Dec',v:'Control Club',img:R('ev:Black Rhino Residency: IZCO & Camille Munn (Brighter Days Family)','crowd')},{t:'ALT Jazz: Ill Considered',d:'Mon 14 Dec',v:'Control Club',img:R('ev:ALT Jazz: Ill Considered','portrait')}];
@@ -560,7 +563,7 @@ const radioB=c=>{
 };
 V.radio=c=>S.wb.radio==='b'?radioB(c):radioA(c);
 const curV=()=>S.p.kind==='ep'&&ep(S.p.id).video?ep(S.p.id):null;
-const mcard=v=>`<button class="ep" data-a="video" data-id="${v.id}"><div class="im" style="height:236px"><img src="${img(v.img)}" alt="">${S.p.kind==='ep'&&S.p.id===v.id?`<span class="vbadge">${S.p.playing?'NOW PLAYING':'PAUSED'}</span>`:`<span class="bigbtn" style="position:absolute;left:8px;bottom:8px;color:#e2e2e2">${ic('play')}</span>`}<span class="dur">${v.d}</span></div><div class="meta"><small style="display:flex;justify-content:space-between"><span>Video</span><span>${v.date}</span></small><b>${esc(v.t)}</b><div class="tags">${v.genres.map(g=>`<span class="tag">${esc(g)}</span>`).join('')}</div></div></button>`;
+const mcard=v=>`<button class="ep" data-a="video" data-id="${v.id}"><div class="im" style="height:236px"><img src="${img(v.img)}" alt="">${S.p.kind==='ep'&&sameMedia(S.p.id,v.id)?`<span class="vbadge">${S.p.playing?'NOW PLAYING':'PAUSED'}</span>`:`<span class="bigbtn" style="position:absolute;left:8px;bottom:8px;color:#e2e2e2">${ic('play')}</span>`}<span class="dur">${v.d}</span></div><div class="meta"><small style="display:flex;justify-content:space-between"><span>Video</span><span>${v.date}</span></small><b>${esc(v.t)}</b><div class="tags">${v.genres.map(g=>`<span class="tag">${esc(g)}</span>`).join('')}</div></div></button>`;
 const vdock=()=>{const v=curV();return v?`<div class="vdock"><div class="vscreen"><img src="${img(v.img)}" alt="">${pbtn(v.id,'bigbtn','pause')}<button class="ib vx" data-a="vclose" aria-label="Close video">${ic('x')}</button><button class="ib vfs" data-a="player" aria-label="Open full player">${ic('up')}</button></div><div class="vmeta"><b>${esc(v.t)}</b><small>Video · ${v.date} · ${v.d}</small></div></div>`:''};
 const evCard=e=>`<div class="ep"><div class="im" style="height:${String(e.img).startsWith('real/')?420:200}px"><img src="${img(e.img)}" alt=""></div><div class="meta"><small class="date">${e.d}</small><b>${esc(e.t)}</b><small style="text-transform:none;display:flex;gap:4px;align-items:center">${ic('pin').replace('class="ic','style="width:14px;height:14px" class="ic')}${esc(e.v)}</small>${EVX[e.t]?`<p style="margin:6px 0 0;font-size:13px;line-height:1.4;color:var(--mute)">${esc(EVX[e.t])}</p>`:''}</div></div>`;
 const exRoot=()=>({a:{v:'explore',sub:'Video'},b:{v:'explore',sub:'All'},c:{v:'explore',sub:'Hub'},d:{v:'explore',sub:'Feed',ft:'All'}})[S.wb.explore];
@@ -717,7 +720,7 @@ account:['Account is now the place for everything you saved: reminders, shows yo
 settings:['Reached from the cog on Account. Appearance (System / Light / Dark) is a real setting in the app; the Light/Dark control below acts as an override.'],
 show:['A new Events tab appears when the resident has uploaded events on the website. Toggle it with the control below.','Info is renamed Bio and shows the artist bio. It needs its own API field instead of the show description.'],
 article:['Article layout follows the Article template in the Figma file: title, hero image, tag with author and date, share and save, lead paragraph, sections with images and pull quotes, “Read more articles about” tags and “Explore other articles”.','The first article uses the real text and images from the file. Type sizes are scaled down a step from the web template to match the app.'],
-player:['The full player matches the shipped app: artwork, EPISODE label and date, title, scrubber, Save / back 30 / Play / forward 30 / Share, then the Tracklist. The brief does not change it.','Brief additions sit outside that layout: a small Video / Audio switch under the grab handle (video episodes only) and a row of small pills under the actions: Story, AirPlay, Cast, and Chat on the live player.','Story share is also the first option inside Share.','Chat is still an open question for the client; the Chat pill is a placeholder.'],
+player:['The full player matches the shipped app: artwork, EPISODE label and date, title, scrubber, Save / back 30 / Play / forward 30 / Share, then the Tracklist. The brief does not change it.','Brief additions sit outside that layout: a small Video / Audio switch under the grab handle (for any media that has a video) and a row of small pills under the actions: Story, AirPlay, Cast, and Chat on the live player.','The Video / Audio switch shows for any media that has a video, whatever the entry point (Radio, Home, show page, episode page, search or Video). It opens on the mode of the entry point and keeps the playback position when switched.','Story share is also the first option inside Share.','Chat is still an open question for the client; the Chat pill is a placeholder.'],
 ep:['The show and episode covers share one action bar: the main action as a light pill on the left (Follow on a show, Play on an episode), secondary actions as dark round buttons on the right (Share; Save and Story). Share to Story stays visible on the image.','The sheet previews the Story card and lets the resident pick a 15 or 30 second music snippet.']
 };
 const COV=[
@@ -788,8 +791,8 @@ function playerSheet(){
  const pct=live?0:p.pos/e.dur*100,on=isOn(pkey());
  const pos=(c)=>`left:${c}%`;
  const tl=live?[]:(e.tl||[]);
- const vid=!live&&e.video&&S.vmode==='video';
- sb.innerHTML=`${!live&&e.video?`<div class="pseg" role="group" aria-label="Playback">${['video','audio'].map(m=>`<button aria-pressed="${S.vmode===m}" data-a="vmode" data-m="${m}">${m==='video'?'Video':'Audio'}</button>`).join('')}</div>`:''}<img class="part${vid?' v':''}" src="${img(live?LIVE.img:e.img)}" alt="">
+ const hv=!live&&hasVideo(p.id),ve=hv&&!e.video?ep(VID_OF[p.id]):e,vid=hv&&S.vmode==='video';
+ sb.innerHTML=`${hv?`<div class="pseg" role="group" aria-label="Playback">${['video','audio'].map(m=>`<button aria-pressed="${S.vmode===m}" data-a="vmode" data-m="${m}">${m==='video'?'Video':'Audio'}</button>`).join('')}</div>`:''}<img class="part${vid?' v':''}" src="${img(live?LIVE.img:vid?ve.img:(e.video&&EP_OF[p.id]?ep(EP_OF[p.id]):e).img)}" alt="">
  <div class="prow"><span>${live?'LIVE':e.video?'VIDEO':'EPISODE'}</span><span>${live?esc(LIVE.time):esc(e.date)}</span></div>
  <b class="ptitle">${esc(live?LIVE.title:e.title)}</b>
  ${live?'':`<div class="pscrub" id="pscrub" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="${e.dur}" aria-valuenow="${Math.round(p.pos)}"><div class="trk"><i style="width:${pct}%"></i></div><b class="knob" style="left:${pct}%"></b></div><div class="ptimes"><span id="ptc">${t2(p.pos)}</span><span>${t2(e.dur)}</span></div>`}
@@ -867,13 +870,13 @@ document.addEventListener('click',ev=>{
  else if(a==='rg'){S.rg=d.g==='All'?null:d.g;render(true)}
  else if(a==='rtype'){S.rtype=d.t;render(true)}
  else if(a==='rsort'){S.rsort=S.rsort==='az'?'recent':'az';render(true)}
- else if(a==='resume'){const e=ep(d.id);S.p={kind:'ep',id:d.id,playing:true,pos:Math.round(e.dur*d.f)};mini();refreshPlay()}
+ else if(a==='resume'){const e=ep(d.id);S.vmode=e.video?'video':'audio';S.p={kind:'ep',id:d.id,playing:true,pos:Math.round(e.dur*d.f)};mini();refreshPlay()}
  else if(a==='shuffle'){shuffleGenres();render(true)}
  else if(a==='smode'){S.smode=d.m;S.lastDay=null;cur().y=d.m==='events'?0:null;render()}
  else if(a==='day'){const h=$('dh'+d.i);if(!h){toast('No events on this day');return}const top=view.querySelector('.top').offsetHeight;view.scrollTo({top:h.offsetTop-top+2,behavior:'smooth'})}
  else if(a==='bm'){const on=!S.bm.has(d.k);on?S.bm.add(d.k):S.bm.delete(d.k);b.setAttribute('aria-pressed',on);toast(on?'Reminder set':'Reminder removed');if(cur().v==='account')render(true)}
  else if(a==='fav'){const on=!S.fav.has(d.k);on?S.fav.add(d.k):S.fav.delete(d.k);b.style.color=on?'#9747ff':'';toast(on?'Following':'Unfollowed');if(['radio','account','show'].includes(cur().v))render(true)}
- else if(a==='play'){const k=d.k;if(pkey()===k)S.p.playing=!S.p.playing;else S.p=k==='live'?{kind:'live',playing:true,pos:0}:{kind:'ep',id:k,playing:true,pos:Math.round(ep(k).dur*.32)};mini();refreshPlay();if(cur().v==='explore'&&cur().sub==='Video')render(true)}
+ else if(a==='play'){const k=d.k;if(pkey()===k)S.p.playing=!S.p.playing;else{S.vmode=hasVideo(k)&&/^v\d+$/.test(k)?'video':'audio';S.p=k==='live'?{kind:'live',playing:true,pos:0}:{kind:'ep',id:k,playing:true,pos:Math.round(ep(k).dur*.32)}}mini();refreshPlay();if(cur().v==='explore'&&cur().sub==='Video')render(true)}
  else if(a==='video'){S.p={kind:'ep',id:d.id,playing:true,pos:0};S.vmode='video';mini();refreshPlay();if(cur().v==='explore'||cur().v==='show')render(true);openSheet('player')}
  else if(a==='vclose'){S.p={kind:'live',id:null,playing:false,pos:0};render(true)}
  else if(a==='vmode'){S.vmode=d.m;playerSheet()}
