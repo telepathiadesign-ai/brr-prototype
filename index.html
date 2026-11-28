@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>window.BRR_BUILD='app';window.BRR_WB={"genre":"disc","search":"b","sched":"c","radio":"b","explore":"c"};</script>
+<script>window.BRR_BUILD='app';window.BRR_WB={"hometop":"a","genre":"disc","search":"b","sched":"c","radio":"b","explore":"c"};</script>
 <meta charset="utf-8">
 <meta name="viewport" id="vp" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -79,6 +79,28 @@ button:focus-visible,a:focus-visible{outline:2px solid #9747ff;outline-offset:2p
 .dots button[aria-current=true] i{opacity:1;height:4px}
 .schedbtn{display:flex;width:100%;justify-content:center;align-items:center;gap:8px;height:46px;background:#0b0b0b;color:#e0e0e0;border-block:2px solid var(--acc);text-transform:uppercase;font-size:14px}
 .schedbtn .ic{color:var(--acc)}
+.lcard{display:flex;align-items:center;gap:12px;margin:12px 16px 0;padding:12px;height:120px;box-sizing:border-box;background:var(--surf);border-radius:10px}
+.lcard .art{width:96px;height:96px;border-radius:8px;overflow:hidden;flex:none;display:block}.lcard .art img{width:100%;height:100%;object-fit:cover;display:block}
+.lcard .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;text-align:left}
+.lcard .tx b,.upc b,.ncard h4{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:15px;line-height:1.2;margin:0}
+.lcard .tx small,.upc small,.ncard small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;color:var(--mute);display:block}
+.upc{width:150px;min-height:92px;box-sizing:border-box;padding:10px 12px;background:var(--surf);border-radius:10px;gap:3px}
+.upc .tm{font-size:12px;font-weight:700;color:var(--ink)}.upc b{font-size:14px}
+.upc.all{justify-content:center;align-items:center;flex-direction:row;gap:4px;border:1px solid var(--line);background:none;color:var(--acc);font-size:14px;font-weight:600}
+.rail>.upc{justify-content:flex-start}.rail>.upc.all{justify-content:center}
+.hc .nx{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid rgba(226,226,226,.25);margin-top:10px;padding-top:2px}
+.hc .nx span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}.hc .nx span b{font-weight:700}
+.hc .nx button{flex:none;min-height:44px;padding:0 4px 0 12px;font-size:13px;font-weight:700;color:#e2e2e2}
+.hc .row{justify-content:flex-start}
+.hc h2{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.ncard{width:300px;height:180px;border-radius:10px;overflow:hidden;position:relative;isolation:isolate;color:#e2e2e2;padding:12px;box-sizing:border-box;justify-content:space-between!important;flex-direction:row!important;flex-wrap:wrap}
+.ncard img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.ncard::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(11,11,11,.8),rgba(11,11,11,.25) 50%,rgba(11,11,11,.85))}
+.ncard .cov{position:absolute;inset:0;z-index:0}
+.ncard .tp,.ncard .bt{position:relative;z-index:1;display:flex;width:100%;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none}
+.ncard .bt{align-items:flex-end}.ncard .bt>div{min-width:0;flex:1}.ncard .tp>*,.ncard .bt>*{pointer-events:auto}
+.ncard h4{font-size:18px;color:#e2e2e2}.ncard small{color:#cfcfcf;font-weight:700;font-size:12px;margin-top:2px}
+.ncard .ib{background:rgba(11,11,11,.45);color:#e2e2e2}.ncard .bm[aria-pressed=true]{color:var(--acc)}
 .livebar-anchor{position:sticky;top:0;height:0;z-index:4}
 .livebar{position:absolute;left:0;right:0;top:0;height:48px;display:flex;align-items:center;gap:10px;padding:0 6px 0 14px;background:#0b0b0b;color:#e2e2e2;border-bottom:2px solid var(--acc);transform:translateY(-100%);opacity:0;transition:transform .2s,opacity .2s;pointer-events:none}
 .livebar.on{transform:none;opacity:1;pointer-events:auto}
@@ -499,7 +521,7 @@ const dlab=i=>i===T0?'Today':i===T0+1?'Tomorrow':fmt(DAYS[i],{weekday:'short'});
 const fmt=(d,o)=>d.toLocaleDateString('en-GB',o);
 
 /* state */
-const S={mode:'dark',tab:'home',ev:2,res:true,wb:{genre:'disc',search:'b',sched:'c',radio:'b',explore:'c'},rg:null,rtype:'All',rsort:'az',smode:'programs',wbc:'genre',sscope:'All',gf:null,saved:new Set(['r0']),sep:new Set(['e11','e2']),atab:'All',vmode:'video',recent:['Low Freq','dub techno','jazzunit'],
+const S={mode:'dark',tab:'home',ev:2,res:true,wb:{hometop:'a',genre:'disc',search:'b',sched:'c',radio:'b',explore:'c'},rg:null,rtype:'All',rsort:'az',smode:'programs',wbc:'genre',sscope:'All',gf:null,saved:new Set(['r0']),sep:new Set(['e11','e2']),atab:'All',vmode:'video',recent:['Low Freq','dub techno','jazzunit'],
  stack:{home:[{v:'home'}],radio:[{v:'radio',sub:'Latest'}],search:[{v:'search'}],explore:[{v:'explore',sub:'Video'}],account:[{v:'account'}]},
  p:{kind:'live',id:null,playing:false,pos:0},bm:new Set(['0-6','1-5']),fav:new Set(['jazzunit','dim-light']),snip:{start:12,len:15},gq:''};
 const cur=()=>{const s=S.stack[S.tab];return s[s.length-1]};
@@ -518,13 +540,26 @@ const pbtn=(k,cls='bigbtn',pi='pause')=>`<button class="${cls}" data-a="play" da
 
 /* views */
 const V={};
+const ht=()=>{
+ const m=S.wb.hometop,L=WEEK[T0],sh=r=>show(slug(r[2])),hostOf=r=>r[3]&&r[3]!=='Black Rhino Radio'?r[3]+(r[4]?' & '+r[4]:''):(r[4]||r[3]||'');
+ const later=[];for(let j=LJ+1;j<L.length&&later.length<4;j++)if(L[j][1]!=='07:00'&&L[j][0]<'22:00')later.push(j);
+ const lp=cls=>`<button class="${cls}" data-a="play" data-k="live" data-pk="live" aria-label="${plab('live')}">${ic(pic('live'))}</button>`;
+ if(m==='b')return `<div class="lcard" id="liveel"><button class="art" data-a="show" data-id="${LIVE.show}" aria-label="${esc(LIVE.title)}, open show"><img src="${img(LIVE.img)}" alt=""></button><button class="tx" data-a="show" data-id="${LIVE.show}"><span class="pill"><i class="dot"></i>LIVE NOW</span><b>${esc(LIVE.title)}</b><small>${LIVE.time}</small><small style="text-transform:none">w/ ${esc(hostOf(L[LJ]))}</small></button>${lp('rplay')}</div>
+  <div class="sh" style="padding:18px 16px 10px"><h3>Up next</h3></div>
+  <div class="rail">${later.map(j=>{const r=L[j];return `<button class="upc" data-a="show" data-id="${sh(r).id}"><span class="tm">${r[0]} - ${r[1]}</span><b>${esc(r[2])}</b><small style="text-transform:none">${esc(hostOf(r))}</small></button>`}).join('')}<button class="upc all" data-a="go" data-to="schedule">Full schedule ›</button></div>`;
+ if(m==='c'){const n=L[LJ+1];return `<div class="slide hc" id="liveel" style="height:260px"><img src="${img(LIVE.img)}" alt=""><div><span class="pill"><i class="dot"></i>LIVE NOW</span><h2>${esc(LIVE.title)}</h2><small style="font-weight:700;font-size:12px">${LIVE.time}</small></div><div><div class="row">${pbtn('live')}</div><div class="nx"><span><b>Next ${n[0]}</b> · ${esc(slotName(n))}</span><button data-a="go" data-to="schedule">Schedule ›</button></div></div></div>`}
+ if(m==='d')return `<div class="sh" style="padding:16px 16px 10px"><h3>On air</h3><button data-a="go" data-to="schedule">Schedule ›</button></div>
+  <div class="rail" id="liveel"><div class="ncard"><img src="${img(LIVE.img)}" alt=""><button class="cov" data-a="show" data-id="${LIVE.show}" aria-label="${esc(LIVE.title)}, open show"></button><div class="tp"><span class="pill"><i class="dot"></i>LIVE NOW</span></div><div class="bt"><div><h4>${esc(LIVE.title)}</h4><small>${LIVE.time}</small></div>${lp('rplay')}</div></div>
+  ${later.map((j,n)=>{const r=L[j],k=T0+'-'+j;return `<div class="ncard"><img src="${img(sh(r).img)}" alt=""><button class="cov" data-a="show" data-id="${sh(r).id}" aria-label="${esc(slotName(r))}, open show"></button><div class="tp"><span class="pill">${n===0?'NEXT':'LATER'}</span><button class="ib bm" aria-label="Remind me" aria-pressed="${S.bm.has(k)}" data-a="bm" data-k="${k}" style="margin:-8px -8px 0 0">${ic('bm')}</button></div><div class="bt"><div><h4>${esc(slotName(r))}</h4><small>${r[0]} - ${r[1]}</small></div></div></div>`}).join('')}</div>`;
+  return null};
 V.home=()=>{
- const evs=EVENTS.slice(0,S.ev);
+ const evs=EVENTS.slice(0,S.ev);const hm=S.wb.hometop,hb=hm==='a'?null:ht();
  const slides=[`<div class="slide"><img src="${img(LIVE.img)}" alt=""><div><span class="pill"><i class="dot"></i>LIVE NOW</span><h2>${esc(LIVE.title)}</h2><small style="font-weight:700;font-size:12px">${LIVE.time}</small></div><div class="row">${pbtn('live')}</div></div>`]
   .concat(NEXT.map((n,i)=>`<div class="slide"><img src="${img(n.img)}" alt=""><div><span class="pill">${n.k.toUpperCase()}</span><h2>${esc(n.title)}</h2><small style="font-weight:700;font-size:12px">${n.time}</small></div><div class="row"><span style="height:52px"></span></div></div>`));
+ const top=hb!==null?hb:`<div class="herowrap"><div class="hero" id="hero" tabindex="0" aria-label="Live and up next">${slides.join('')}</div><div class="dots" id="dots">${slides.map((_,i)=>`<button data-a="slide" data-i="${i}" aria-label="Slide ${i+1} of ${slides.length}" aria-current="${i===(S.slide||0)}"><i></i></button>`).join('')}</div></div>
+ <button class="schedbtn" data-a="go" data-to="schedule">${ic('clock')}Schedule</button>`;
  return `<div class="livebar-anchor"><div class="livebar" id="livebar">${pbtn('live','ib')}<div class="t"><b><span class="pill" style="margin-right:6px"><i class="dot"></i>LIVE</span>${esc(LIVE.title)}</b><small>${LIVE.time}</small></div><button class="ib" data-a="go" data-to="schedule" aria-label="Schedule">${ic('clock')}</button></div></div>
- <div class="herowrap"><div class="hero" id="hero" tabindex="0" aria-label="Live and up next">${slides.join('')}</div><div class="dots" id="dots">${slides.map((_,i)=>`<button data-a="slide" data-i="${i}" aria-label="Slide ${i+1} of ${slides.length}" aria-current="${i===(S.slide||0)}"><i></i></button>`).join('')}</div></div>
- <button class="schedbtn" data-a="go" data-to="schedule">${ic('clock')}Schedule</button>
+ ${top}
  <div class="sec"><div class="sh"><h3>Browse by genre</h3><button data-a="tab" data-to="search">All genres</button></div>
   <div class="chips">${GHOME.map((g,i)=>gtile(g,i)).join('')}</div></div>
  <div class="sec"><div class="sh"><h3>Black Rhino Picks</h3><button data-a="radio">See all</button></div>
@@ -719,7 +754,7 @@ V.ep=c=>{
 
 /* notes per screen */
 const NOTES={
-home:['The live box is now 300px tall. Once scrolled past, it collapses into a sticky live bar (like WorldwideFM’s black listen strip) with play and a Schedule shortcut. Scroll the phone to see it.','Schedule stays directly under the live box.','Genres sit near the top as large chips; tapping one opens filtered results.','The old full-width slider is now the Black Rhino Picks rail: smaller cards that swipe left.','Events (2–3, chosen by the team) and Latest videos rails; video cards open their page, and the play button on the thumbnail plays straight away, matching episodes. The Events rail disappears when fewer than 2 are picked; try the control below.','The mini player and the bottom navigation float over the feed as separate cards, with content scrolling behind them. Solid surfaces, no blur, so it works the same on Android. The listen-back player is a slim bar (Rinse / NTS). Tap it to open the full player, where AirPlay, Cast and a “Join the chat” option for the live stream sit.'],
+home:['The Home top has 4 variants in the Component workbench below, under Home top.','The live box is now 300px tall. Once scrolled past, it collapses into a sticky live bar (like WorldwideFM’s black listen strip) with play and a Schedule shortcut. Scroll the phone to see it.','Schedule stays directly under the live box.','Genres sit near the top as large chips; tapping one opens filtered results.','The old full-width slider is now the Black Rhino Picks rail: smaller cards that swipe left.','Events (2–3, chosen by the team) and Latest videos rails; video cards open their page, and the play button on the thumbnail plays straight away, matching episodes. The Events rail disappears when fewer than 2 are picked; try the control below.','The mini player and the bottom navigation float over the feed as separate cards, with content scrolling behind them. Solid surfaces, no blur, so it works the same on Android. The listen-back player is a slim bar (Rinse / NTS). Tap it to open the full player, where AirPlay, Cast and a “Join the chat” option for the live stream sit.'],
 radio:['Two versions of this tab are in the Component workbench below, under Radio: the current structure and a proposed one.','Open any show to see the new resident tabs.','Continue listening cards open their episode page; the play button on the thumbnail resumes.'],
 schedule:['Rinse-style day strip pinned at the top, showing this week’s real schedule from the website; it opens on today. The continuous scroll is kept: tap a day to jump, and scrolling updates the selected day.','Large start times, end times dimmed, the ON AIR row plays straight from the list. Earlier shows fade and replays are tagged.','Tapping any row, past or upcoming, opens that show’s page; Back returns to the same place in the schedule.','Bookmarks set reminders, as now.','Two ways to show events in the schedule are in the Component workbench below, under Schedule.'],
 explore:['Four ways to organise this tab are in the Component workbench below, under Explore.','Video leaves the bottom bar. Explore holds Video, Events, Read and Schedule, with the same top menu style as Radio.','Video follows the Figma Video section: a featured slider on top, then media cards. Tapping a video opens the full player with a small Video / Audio switch under the grab handle. After you close it, the video keeps playing in the mini player, which is the only play control on the screen, and its card in the list is marked Now playing. Video cards open their page, and the play button on the thumbnail plays straight away, matching episodes.','Events lists the radio\'s own events. Read follows the Read template in the Figma file: tag filters and a mixed grid of cards (the web breadcrumb title is dropped). Tap a card to open the article.'],
@@ -788,7 +823,7 @@ function refreshPlay(){
 function psync(){mini();refreshPlay()}
 function onScroll(){
  const c=cur();c.y=view.scrollTop;
- const lb=$('livebar');if(lb)lb.classList.toggle('on',view.scrollTop>250);
+ const lb=$('livebar');if(lb){const le=$('liveel');lb.classList.toggle('on',le?le.getBoundingClientRect().bottom<view.getBoundingClientRect().top+6:view.scrollTop>250)}
  const days=$('days');if(days){
   const top=view.querySelector('.top').offsetHeight;let a=null;
   DAYS.forEach((_,i)=>{const h=$('dh'+i);if(h){if(a===null)a=i;if(h.offsetTop-top-4<=view.scrollTop)a=i}});if(a===null)a=T0;
@@ -979,7 +1014,12 @@ $('scrim').onclick=closeSheet;
 setInterval(()=>{if(S.p.playing&&S.p.kind==='ep'){const e=ep(S.p.id);S.p.pos=Math.min(e.dur,S.p.pos+1);mini();if(S.sheet==='player')pUpd()}},1000);
 
 /* workbench: add a component here with its options and a preview(variant) function */
-const WB=[{k:'genre',name:'Genre tile',where:'Home row and Search grid',opts:[
+const WB=[{k:'hometop',name:'Home top',where:'Home, everything down to the Schedule bar',opts:[
+  ['a','A · Hero + Schedule bar','Current: 300px live hero with Next and Up next slides, then the purple Schedule bar.'],
+  ['b','B · Compact live + Up next','A 120px live card (art, title, time, host, play), then a swipe strip of today’s next slots ending in a Full schedule card. No Schedule bar; the featured slides are dropped because they repeat the Up next strip.'],
+  ['c','C · Full-bleed live with inline next','One 260px live hero, no carousel. A Next row sits at the bottom with a Schedule link. No Schedule bar, no pagination.'],
+  ['d','D · Now / Next cards','An On air header with a Schedule link, then swipeable 300 x 180 cards: Now (live, play), then Next and later slots today, each with a reminder bell.']]},
+ {k:'genre',name:'Genre tile',where:'Home row and Search grid',opts:[
   ['photo','A · Photo tile','Black-and-white archive photo with a colour tint and the show count.'],
   ['type','B · Type tile','No photo: surface card with a hairline border, like the app’s tags. Lightest to load and to maintain.'],
   ['disc','C · Disc','Round photo with the name under it. Fits more per row.']],
@@ -1000,7 +1040,7 @@ const WB=[{k:'genre',name:'Genre tile',where:'Home row and Search grid',opts:[
   ['b','B · Overview + tabs','Adds an All tab that opens first: on air and up next, then Events, Videos and Read rails. “See all” jumps to that tab. Same tabs as A, so the smallest change.'],
   ['c','C · Hub + drill-in','No tabs. Four large tiles (Video, Events, Read, Schedule) and a short “New this week” list. Each section opens as its own screen with Back. Clearest map of what is in here; one more tap to reach lists.'],
   ['d','D · One feed','A single mixed feed of events, videos and articles, each labelled by type, with All / Video / Events / Read chips to filter. Schedule becomes an On air strip at the top. Best for browsing; least structure.']]}];
-WB.sort((x,y)=>['genre','radio','search','explore','sched'].indexOf(x.k)-['genre','radio','search','explore','sched'].indexOf(y.k));
+WB.sort((x,y)=>['hometop','genre','radio','search','explore','sched'].indexOf(x.k)-['hometop','genre','radio','search','explore','sched'].indexOf(y.k));
 function workbench(){
  const c=WB.find(x=>x.k===S.wbc);
  $('wtabs').innerHTML=WB.map(x=>`<button aria-pressed="${x.k===S.wbc}" data-wc="${x.k}">${esc(x.name)}</button>`).join('');
@@ -1010,8 +1050,8 @@ $('wbbox').onclick=e=>{const t=e.target.closest('[data-wc]'),u=e.target.closest(
  if(u&&innerWidth<=640)$('pwrap').scrollIntoView({behavior:'smooth'});
  if(e.target.closest('[data-wcopy]')){const el=$('wjson');(async()=>{try{await navigator.clipboard.writeText(el.textContent)}catch(_){const r=document.createRange();r.selectNodeContents(el);const g=getSelection();g.removeAllRanges();g.addRange(r)}})()}
  if(t){S.wbc=t.dataset.wc;workbench()}
- if(e.target.closest('[data-wreset]')){try{localStorage.removeItem('brrWB')}catch(_){}S.wb={genre:'disc',search:'b',sched:'c',radio:'b',explore:'c'};S.stack.explore=[exRoot()];workbench();render()}
- if(u){S.wb[S.wbc]=u.dataset.wv;try{if(!APP_BUILD)localStorage.setItem('brrWB',JSON.stringify(S.wb))}catch(_){}workbench();if(S.wbc==='search'){S.tab='search';S.stack.search=[{v:'search'}];render()}else if(S.wbc==='radio'){S.tab='radio';S.stack.radio=[{v:'radio',sub:'Latest'}];render()}else if(S.wbc==='sched'){S.smode='programs';exGo('Schedule')}else if(S.wbc==='explore'){S.tab='explore';S.stack.explore=[exRoot()];render()}else{if(cur().v!=='search'&&cur().v!=='home')S.tab='home';render(true)}}};
+ if(e.target.closest('[data-wreset]')){try{localStorage.removeItem('brrWB')}catch(_){}S.wb={hometop:'a',genre:'disc',search:'b',sched:'c',radio:'b',explore:'c'};S.stack.explore=[exRoot()];workbench();render()}
+ if(u){S.wb[S.wbc]=u.dataset.wv;try{if(!APP_BUILD)localStorage.setItem('brrWB',JSON.stringify(S.wb))}catch(_){}workbench();if(S.wbc==='search'){S.tab='search';S.stack.search=[{v:'search'}];render()}else if(S.wbc==='radio'){S.tab='radio';S.stack.radio=[{v:'radio',sub:'Latest'}];render()}else if(S.wbc==='sched'){S.smode='programs';exGo('Schedule')}else if(S.wbc==='explore'){S.tab='explore';S.stack.explore=[exRoot()];render()}else if(S.wbc==='hometop'){S.tab='home';S.stack.home=[{v:'home'}];render()}else{if(cur().v!=='search'&&cur().v!=='home')S.tab='home';render(true)}}};
 /* panel controls */
 let THEME='system';try{const t=localStorage.getItem('brrTheme');if(t==='light'||t==='dark'||t==='system')THEME=t}catch(e){}
 const mqDark=matchMedia('(prefers-color-scheme: dark)');
