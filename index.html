@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" id="vp" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Black Rhino">
+<meta name="theme-color" id="tc" content="#0b0b0b">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<title>Black Rhino Radio prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: the shipped app, not a mock-up deck. Calm stage, the phone is the picture.
+   IDEA: a working build of the BRR app with the brief applied, annotated beside it.
+   PICTURE: the phone itself, full height.
+   COLOUR and TYPE: app tokens from Figma (#0b0b0b, #e2e2e2, #d7d7d7, #666, purple #9747ff); Inter stands in for Suisse Intl.
+   LAYOUT: phone left, brief notes right; stacked under 900px. */
+:root{color-scheme:light dark;--stage:light-dark(#ececec,#121212);--pink:light-dark(#fff,#1b1b1b);--pi:light-dark(#141414,#e6e6e6);--pm:light-dark(#5b5b5b,#a3a3a3);--pl:light-dark(#dadada,#2b2b2b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--stage);color:var(--pi);font:15px/1.5 Inter,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid #9747ff;outline-offset:2px}
+.stage{display:grid;grid-template-columns:auto minmax(0,440px);gap:clamp(16px,3vw,40px);justify-content:center;align-items:start;padding:24px 16px}
+.pwrap{position:sticky;top:20px}
+.phone{--acc:#9747ff;--live:#ff3030;width:393px;height:852px;border-radius:52px;overflow:clip;position:relative;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);box-shadow:0 0 0 10px #1c1c1c,0 0 0 11px #3a3a3a,0 30px 60px rgba(0,0,0,.35);transform-origin:top left;font-size:14px;line-height:1.25}
+.phone[data-mode=light],.pv[data-mode=light]{--bg:#d7d7d7;--surf:#e2e2e2;--surf2:#c9c9c9;--ink:#0b0b0b;--mute:#555;--line:#bbb;--chip:#cdcdcd}
+.phone[data-mode=dark],.pv[data-mode=dark]{--bg:#0b0b0b;--surf:#171717;--surf2:#242424;--ink:#e2e2e2;--mute:#9c9c9c;--line:#2c2c2c;--chip:#222}
+.sbar{height:50px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:12px 30px 0 34px;font-weight:600;font-size:15px;background:var(--bg);z-index:5}
+.island{position:absolute;top:11px;left:50%;translate:-50% 0;width:124px;height:36px;border-radius:20px;background:#000;z-index:6}
+.view{flex:1;overflow-y:auto;overflow-x:hidden;position:relative;scrollbar-width:none;overscroll-behavior:contain}
+.view::-webkit-scrollbar{display:none}
+.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.fill{fill:currentColor;stroke:none}
+/* tabs */
+.tabs{position:absolute;left:12px;right:12px;bottom:14px;height:64px;display:flex;align-items:center;gap:2px;padding:6px;border-radius:32px;background:var(--surf);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.35);z-index:5}
+.phone::after{content:"";position:absolute;left:0;right:0;bottom:0;height:130px;background:linear-gradient(0deg,var(--bg) 16%,transparent);pointer-events:none;z-index:4}
+.view{padding-bottom:164px}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--mute);font-size:11px;height:52px;border-radius:26px;transition:background .2s}
+.tab[aria-current=page]{color:var(--ink);font-weight:700;background:var(--surf2)}.tab[aria-current=page] .ic{color:var(--acc)}
+/* mini player */
+.mini{position:absolute;left:12px;right:12px;bottom:86px;height:56px;border-radius:14px;border:1px solid var(--line);overflow:hidden;display:flex;align-items:center;gap:8px;background:var(--surf2);padding-right:4px;z-index:5;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.scrub{position:absolute;left:0;right:0;bottom:0;height:16px;display:flex;align-items:flex-end;touch-action:none;cursor:pointer;z-index:2}
+.scrub::before{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--line)}
+.mini .prog{position:absolute;left:0;bottom:0;height:3px;background:var(--acc);z-index:1}
+.scrub:hover::before,.scrub.drag::before{height:5px}.scrub:hover .prog,.scrub.drag .prog{height:5px}
+.mini img{width:56px;height:56px;object-fit:cover}
+.t{flex:1;display:flex;flex-direction:column;gap:3px;text-align:left}
+.t b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+.t small{font-size:11px;color:var(--mute);text-transform:uppercase;font-weight:500}
+.ib{width:44px;height:44px;display:grid;place-items:center;border-radius:10px;flex:none}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:10px;font-weight:700;letter-spacing:.02em}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--live);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.dot{animation:none}*{scroll-behavior:auto!important}}
+/* home */
+.hero{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.hero::-webkit-scrollbar{display:none}
+.slide{flex:none;width:393px;height:300px;scroll-snap-align:start;position:relative;color:#e2e2e2;display:flex;flex-direction:column;justify-content:space-between;padding:14px 16px 16px}
+.slide img,.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
+.slide,.cover{isolation:isolate}
+.slide::before,.cover::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(11,11,11,.75),rgba(11,11,11,0) 45%,rgba(11,11,11,.55))}
+.slide::before{background:linear-gradient(180deg,rgba(11,11,11,.92) 18%,rgba(11,11,11,.35) 55%,rgba(11,11,11,.6))}
+.slide h2{margin:6px 0 4px;font-size:22px;line-height:1.1}
+.slide .row{display:flex;justify-content:space-between;align-items:center}
+.bigbtn{width:52px;height:52px;border-radius:10px;display:grid;place-items:center;background:rgba(11,11,11,.35)}
+.bigbtn .ic{width:30px;height:30px}
+.herowrap{position:relative}
+.hero{user-select:none;-webkit-user-select:none}.hero img{pointer-events:none;-webkit-user-drag:none}
+.dots{position:absolute;right:8px;bottom:12px;display:flex;z-index:2}
+.dots button{width:34px;height:32px;display:grid;place-items:center}
+.dots button i{width:24px;height:2px;border-radius:2px;background:#e2e2e2;opacity:.45;transition:opacity .2s,height .2s}
+.dots button[aria-current=true] i{opacity:1;height:4px}
+.schedbtn{display:flex;width:100%;justify-content:center;align-items:center;gap:8px;height:46px;background:#0b0b0b;color:#e0e0e0;border-block:2px solid var(--acc);text-transform:uppercase;font-size:14px}
+.schedbtn .ic{color:var(--acc)}
+.livebar-anchor{position:sticky;top:0;height:0;z-index:4}
+.livebar{position:absolute;left:0;right:0;top:0;height:48px;display:flex;align-items:center;gap:10px;padding:0 6px 0 14px;background:#0b0b0b;color:#e2e2e2;border-bottom:2px solid var(--acc);transform:translateY(-100%);opacity:0;transition:transform .2s,opacity .2s;pointer-events:none}
+.livebar.on{transform:none;opacity:1;pointer-events:auto}
+.livebar .t b{font-size:13px}.livebar .t small{color:#aaa}
+.sec{padding:22px 0 4px}
+.sh{display:flex;justify-content:space-between;align-items:baseline;padding:0 16px 12px}
+.sh h3{margin:0;font-size:18px}
+.sh button{font-size:13px;color:var(--mute);min-height:32px}
+.rail{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 16px;scroll-padding:16px;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.rail{align-items:flex-start}
+.rail>*{flex:none;scroll-snap-align:start;text-align:left;display:flex;flex-direction:column;justify-content:flex-start}
+.rail .meta{width:100%}
+.rail .meta b,.ov,.rail .rcard b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.rail .ecard .meta b{-webkit-line-clamp:3}
+.rail .meta small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:0 16px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:9px 14px;border-radius:999px;background:var(--chip);font-size:13px;font-weight:500;white-space:nowrap}
+.chip.on{background:var(--acc);color:#fff}
+.gchip{flex:none;position:relative;isolation:isolate;overflow:hidden;width:132px;height:96px;border-radius:8px;background:#0b0b0b;color:#e2e2e2;text-align:left;display:flex;flex-direction:column;justify-content:space-between;padding:10px 10px 9px}
+.gchip img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;filter:grayscale(1) contrast(1.15) brightness(.8);transition:transform .3s,filter .3s}
+.gchip::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(11,11,11,.92) 15%,rgba(11,11,11,.25) 70%),linear-gradient(180deg,var(--tint),transparent 60%);mix-blend-mode:normal}
+.gchip b{font-size:15px;line-height:1.1;font-weight:700}
+.gchip small{font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.02em;color:#bdbdbd;display:flex;align-items:center;gap:6px}
+.gchip small i{width:6px;height:6px;border-radius:50%;background:var(--acc)}
+.gchip:hover img,.gchip:focus-visible img{transform:scale(1.06);filter:grayscale(.2) contrast(1.1) brightness(.85)}
+.gchip.big{height:104px}.gchip.big b{font-size:17px}
+.gchip.v-type{width:auto;min-width:124px;height:68px;background:var(--surf);color:var(--ink);border:1px solid var(--line);padding:10px 12px}
+.gchip.v-type::after{display:none}.gchip.v-type small{color:var(--mute)}.gchip.v-type b{font-size:16px}
+.gchip.v-type.big{height:76px}
+.gchip.v-disc{width:84px;height:auto;background:none;overflow:visible;border-radius:0;padding:4px 0 0;align-items:center;justify-content:flex-start;gap:8px;color:var(--ink)}
+.gchip.v-disc::after{display:none}
+.gchip.v-disc img{position:static;width:76px;height:76px;border-radius:50%;z-index:0}
+.gchip.v-disc img{filter:grayscale(1) contrast(1.1) brightness(1.05)}
+.dw{display:block;border-radius:50%;overflow:hidden;line-height:0}
+.gchip.v-disc.live .dw{box-shadow:0 0 0 2px var(--bg),0 0 0 5px var(--acc)}
+.gchip.v-disc b{font-size:13px;text-align:center}
+.ggrid.g3{grid-template-columns:repeat(3,1fr);row-gap:18px;padding-top:4px}.ggrid.g3 .gchip.v-disc img{width:88px;height:88px}
+.pv{--acc:#9747ff;--live:#ff3030;background:var(--bg);border-radius:10px;padding:12px;display:flex;gap:10px;overflow:hidden;font-size:14px;line-height:1.25}
+.wopt{padding:12px 0;border-top:1px solid var(--pl);display:flex;flex-direction:column;gap:10px}
+.wopt:first-of-type{border-top:0;padding-top:4px}
+.wopt .hd{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px}
+.wopt small{display:block;color:var(--pm);font-size:12px}
+.use{border:1px solid var(--pl);border-radius:10px;padding:8px 12px;min-height:38px;font-size:13px;flex:none}
+.use[aria-pressed=true]{background:#9747ff;color:#fff;border-color:#9747ff}
+.wtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.wtabs button{padding:7px 12px;border-radius:999px;border:1px solid var(--pl);font-size:13px;min-height:36px}
+.wtabs button[aria-pressed=true]{background:var(--pi);color:var(--pink)}
+.card{width:240px}.card .im{width:240px;height:240px;border-radius:10px;overflow:hidden;position:relative}
+.ov{position:absolute;inset:auto 0 0 0;padding:40px 12px 12px;background:linear-gradient(0deg,rgba(11,11,11,.85),rgba(11,11,11,0));color:#e2e2e2;font-weight:700;font-size:17px;line-height:1.15}
+.im img{width:100%;height:100%;object-fit:cover;display:block}
+.meta{padding-top:8px;display:flex;flex-direction:column;gap:3px}
+.meta b{font-size:14px;line-height:1.2}.meta small{font-size:11px;color:var(--mute);text-transform:uppercase;font-weight:500}
+.vcard{width:280px}.vcard .im{width:280px;height:158px;border-radius:10px;overflow:hidden;position:relative}
+.dur{position:absolute;right:8px;bottom:8px;background:rgba(11,11,11,.75);color:#e2e2e2;font-size:11px;padding:3px 6px;border-radius:4px;font-weight:600}
+.ecard{width:180px}.ecard .im{width:180px;height:252px;border-radius:10px;overflow:hidden}
+.date{color:var(--acc)!important}
+.ecount{margin:0 16px;padding:10px 12px;border:1px dashed var(--line);border-radius:10px;color:var(--mute);font-size:12px}
+/* lists */
+.top{position:sticky;top:0;z-index:4;background:var(--bg)}
+.seg{display:flex;gap:4px;padding:6px 10px 8px;overflow-x:auto;scrollbar-width:none}
+.seg button{padding:8px 12px;border-radius:8px;font-size:13px;color:var(--mute);white-space:nowrap;min-height:36px}
+.seg button[aria-selected=true]{background:var(--ink);color:var(--bg);font-weight:700}
+.back{display:flex;align-items:center;gap:6px;height:48px;padding:0 8px;font-weight:700;font-size:16px}
+.back span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list{display:flex;flex-direction:column;gap:2px;padding:0 10px 20px}
+.li{display:flex;gap:12px;align-items:center;padding:8px 6px;background:var(--surf);border-radius:8px;text-align:left;width:100%}
+.li img{width:56px;height:56px;object-fit:cover;border-radius:4px;flex:none}
+.li .t{flex:1}
+.ep{display:flex;flex-direction:column;background:var(--surf);border-radius:10px;overflow:hidden;text-align:left;width:100%}
+.ep .im{height:190px;position:relative}
+.ep .meta{padding:10px 12px 12px}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:10px;padding:4px 8px;border:1px solid var(--line);border-radius:4px;text-transform:uppercase;font-weight:500;color:var(--mute)}
+/* schedule */
+.days{display:flex;gap:6px;overflow-x:auto;padding:4px 10px 10px;scrollbar-width:none;scroll-behavior:smooth}
+.days::-webkit-scrollbar{display:none}
+.day{flex:none;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-width:64px;padding:4px 8px;font-size:13px;color:var(--mute);opacity:.55}
+.day b{font-size:30px;line-height:1;font-weight:500;color:var(--ink)}
+.day[aria-selected=true]{opacity:1;color:var(--ink)}.day[aria-selected=true] b{color:var(--acc)}
+.evd{width:6px;height:6px;border-radius:50%;background:var(--acc);margin-top:4px}
+.day.off{opacity:.25}
+.evrow{display:flex;gap:14px;align-items:center;margin:10px 10px 4px;padding:10px 6px 10px 10px;border-radius:10px;background:var(--surf);border:1px solid var(--acc);text-align:left;width:calc(100% - 20px)}
+.evrow img{width:64px;height:64px;border-radius:8px;object-fit:cover;flex:none}
+.evrow .t{gap:4px}.evrow .t b{font-size:16px;white-space:normal;line-height:1.15}
+.evtag{background:var(--acc);color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:3px;width:max-content}
+.evlink{display:block;margin-top:6px;color:var(--acc);font-size:13px;font-weight:500;min-height:28px;text-align:left}
+.tz{font-size:11px;color:var(--mute);padding:2px 16px 8px}
+.dayh{padding:14px 16px 8px;font-weight:700;font-size:14px;background:var(--bg)}
+.slot{display:flex;align-items:center;gap:14px;padding:12px 6px 12px 0;margin:0 10px 0 16px;border-bottom:1px solid var(--line)}
+.slot img{width:64px;height:64px;object-fit:cover;border-radius:8px}
+.rp{font-size:10px;font-weight:500;text-transform:uppercase;border:1px solid var(--line);border-radius:3px;padding:1px 5px;margin-left:6px;vertical-align:2px}
+.slotb{display:flex;align-items:center;gap:14px;flex:1;text-align:left}
+.slot .t{gap:4px}.slot .t b{font-size:16px;white-space:normal;line-height:1.15}
+.tm{font-size:17px;font-weight:500;font-variant-numeric:tabular-nums}.tm span{color:var(--mute)}
+.onair{display:inline-flex;align-items:center;gap:5px;border:1.5px solid var(--ink);border-radius:999px;padding:2px 8px;font-size:11px;font-weight:700;width:max-content}
+.onair i{width:7px;height:7px;border-radius:50%;background:var(--live)}
+.rplay{width:40px;height:40px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;flex:none}.rplay .ic{width:20px;height:20px}
+.livetag{background:var(--acc);color:#fff;padding:2px 5px;border-radius:3px;font-size:9px;margin-right:6px;font-weight:700}
+.bm[aria-pressed=true]{color:var(--acc)}.bm[aria-pressed=true] .ic{fill:currentColor}
+/* detail pages */
+.cover{height:300px;position:relative;color:#e2e2e2;display:flex;flex-direction:column;justify-content:flex-end;padding:16px}
+.cbar{position:absolute;left:16px;right:16px;bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cbar .grp{display:flex;gap:8px;align-items:center}
+.cbtn{height:44px;min-width:44px;border-radius:22px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 12px;background:rgba(11,11,11,.55);color:#e2e2e2;font-weight:700;font-size:13px;backdrop-filter:none}
+.cbtn .ic{width:22px;height:22px}
+.cbtn.icon{padding:0;width:44px}
+.cbtn.pri{background:#e2e2e2;color:#0b0b0b;padding:0 18px 0 14px}
+.cbtn[aria-pressed=true]{color:var(--acc)}.cbtn[aria-pressed=true] .ic{fill:currentColor}
+.cbtn.pri[aria-pressed=true]{background:var(--acc);color:#fff}.cbtn.pri[aria-pressed=true] .ic{fill:#fff}
+.igbtn{display:inline-flex;align-items:center;gap:8px;background:#e2e2e2;color:#0b0b0b;padding:10px 14px 10px 12px;border-radius:999px;font-weight:700;font-size:13px;min-height:44px}
+.dbody{padding:16px 16px 8px;display:flex;flex-direction:column;gap:12px}
+.dbody h1{margin:0;font-size:22px;line-height:1.1}
+.dbody p{margin:0;font-size:14px;line-height:1.45}
+.prim{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--acc);color:#fff;border-radius:10px;height:46px;padding:0 18px;font-weight:700}
+.sec2{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--surf2);border-radius:10px;height:46px;padding:0 16px;font-weight:600}
+.ptabs{display:flex;gap:4px;padding:8px 10px;background:var(--bg);position:sticky;top:48px;z-index:3}
+.ptabs button{flex:1;padding:9px 0;border-radius:8px;font-size:13px;color:var(--mute);min-height:38px}
+.ptabs button[aria-selected=true]{background:var(--acc);color:#fff;font-weight:700}
+.new{font-size:9px;background:var(--live);color:#fff;border-radius:3px;padding:1px 4px;margin-left:4px;vertical-align:2px}
+.track{display:flex;flex-direction:column;gap:2px;padding:8px 0;border-bottom:1px solid var(--line)}
+.track b{font-size:14px}.track span{font-size:12px;color:var(--mute)}
+.empty{padding:30px 20px;text-align:center;color:var(--mute);font-size:13px}
+/* search */
+.sfield{display:flex;align-items:center;gap:8px;margin:6px 10px 4px;background:var(--surf);border-radius:10px;padding:0 12px;height:46px}
+.sfield input{flex:1;border:0;background:none;color:var(--ink);font:16px Inter,sans-serif;outline:none}
+.ggrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 10px 20px}
+.ggrid .gchip{width:100%}
+mark{background:none;color:var(--acc)}
+.fchip{display:inline-flex;align-items:center;gap:4px;background:var(--acc);color:#fff;border-radius:999px;padding:0 6px 0 12px;font-size:13px;font-weight:700;flex:none;height:32px;white-space:nowrap}.fchip .ic{width:16px;height:16px}
+.sr img.rd{border-radius:50%}
+.gi{width:56px;height:56px;border-radius:4px;background:var(--surf2);display:grid;place-items:center;flex:none;color:var(--mute)}
+.cloud{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 20px}
+.sh .n{font-size:13px;color:var(--mute)}
+.sfield .ib{margin-right:-10px}
+.vscreen{position:relative;height:221px;isolation:isolate;color:#e2e2e2;background:#000}
+.vscreen img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
+.vscreen .bigbtn{position:absolute;left:50%;top:50%;translate:-50% -50%}
+.vscreen .ib{position:absolute;right:6px;background:rgba(11,11,11,.5)}.vx{top:6px}.vfs{bottom:6px}
+.vmeta{display:flex;flex-direction:column;gap:3px;padding:9px 16px 10px;border-bottom:1px solid var(--line)}
+.vmeta b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vmeta small{font-size:11px;color:var(--mute);text-transform:uppercase;font-weight:500}
+.vart{position:relative}.vbadge{position:absolute;left:10px;top:10px;background:rgba(11,11,11,.7);color:#e2e2e2;font-size:10px;font-weight:700;padding:4px 8px;border-radius:4px}
+.switcher{display:flex;gap:8px;background:var(--surf2);border-radius:8px;padding:6px}
+.switcher button{flex:1;height:32px;border-radius:6px;font-size:13px;font-weight:500;color:var(--mute)}
+.switcher button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#vhero .slide::before{background:linear-gradient(180deg,rgba(11,11,11,.9),rgba(11,11,11,.2) 55%,rgba(11,11,11,.6))}
+.xgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:4px 16px 0}
+.xtile{position:relative;height:150px;border-radius:12px;overflow:hidden;text-align:left;background:var(--surf)}
+.xtile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) brightness(.5)}
+.xtile::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,11,11,0) 30%,rgba(11,11,11,.85))}
+.xtile span{z-index:1}
+.xmix .ep>.im{height:236px!important}.xmix .ep p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.xtile span{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-direction:column;gap:3px;color:#e9e9e9}
+.xtile b{font-size:20px}.xtile small{font-size:12px;color:#c9c9c9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xlab{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);padding:8px 6px 0}
+.xair{display:flex;align-items:center;gap:10px;margin:2px 10px 10px;padding:0 14px;min-height:48px;border-radius:10px;background:var(--surf);text-align:left;width:calc(100% - 20px)}
+.xair b{flex:1;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.xair small{color:var(--mute);font-size:12px;flex:none}
+.rgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 10px;align-items:start}
+.rcard{background:var(--surf);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:9px;text-align:left;width:100%}
+.rcard img{width:100%;object-fit:cover;border-radius:6px;display:block}
+.rcard b{font-size:15px;line-height:1.2}.rcard.big b{font-size:20px;line-height:1.12}
+.artc{padding:6px 18px 8px;display:flex;flex-direction:column;gap:18px}
+.artc h1{font-size:30px;line-height:1.08;margin:6px 0 0}
+.artc h2{font-size:24px;line-height:1.12;margin:10px 0 0}
+.artc p{margin:0;font-size:16px;line-height:1.5}
+.artc p.lead{font-size:19px;line-height:1.4;font-weight:500}
+.artc img{width:100%;display:block;border-radius:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ameta{display:flex;justify-content:space-between;align-items:flex-start}
+.ameta small{display:block;font-size:10px;color:var(--mute)}.ameta b{font-size:13px;font-weight:500}
+.aq{margin:8px 0;font-size:24px;font-weight:700;line-height:1.15}
+.aq cite{display:block;margin-top:10px;font-size:16px;font-style:normal;font-weight:500;color:var(--mute)}
+/* sheet */
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:94%;background:var(--surf);border-radius:28px 28px 0 0;transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);z-index:21;display:flex;flex-direction:column}
+.phone.sheeted .scrim{opacity:1;pointer-events:auto}.phone.sheeted .sheet{transform:none}
+.handle{width:100%;display:grid;place-items:center;height:30px;flex:none}.handle i{width:34px;height:4px;border-radius:9px;background:var(--mute)}
+.sbody{overflow-y:auto;padding:0 19px 28px;display:flex;flex-direction:column;gap:14px;scrollbar-width:none}
+.sbody::-webkit-scrollbar{display:none}
+.art{width:100%;aspect-ratio:1;border-radius:12px;object-fit:cover;display:block}
+.seek{position:relative;height:8px;border-radius:9px;background:var(--line)}.seek i{position:absolute;inset:0 auto 0 0;background:var(--acc);border-radius:9px}
+.times{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:6px}
+.ctrls{display:flex;justify-content:center;align-items:center;gap:18px}
+.ctrls .main{width:64px;height:64px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center}
+.ctrls .main .ic{width:30px;height:30px}
+.row3{display:flex;justify-content:space-between;align-items:center}
+.out{display:flex;gap:4px}
+.story{width:186px;aspect-ratio:9/16;border-radius:14px;overflow:hidden;position:relative;margin:0 auto;color:#fff;background:#0b0b0b;display:flex;flex-direction:column;justify-content:flex-end;padding:12px;isolation:isolate;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.story img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;filter:saturate(1.1)}
+.story::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(0,0,0,.1) 30%,rgba(0,0,0,.85))}
+.story .logo{position:absolute;top:12px;left:12px;font-weight:700;font-size:11px;letter-spacing:.04em}
+.sticker{background:#fff;color:#0b0b0b;border-radius:10px;padding:8px;display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.sticker b{font-size:11px;line-height:1.15;display:block}.sticker small{font-size:9px;color:#555}
+.wave{display:flex;align-items:center;gap:2px;height:56px;position:relative;cursor:pointer;touch-action:none}
+.wave i{flex:1;background:var(--mute);border-radius:2px;opacity:.5}
+.wave i.in{background:var(--acc);opacity:1}
+.win{position:absolute;top:-4px;bottom:-4px;border:2px solid var(--acc);border-radius:6px;pointer-events:none}
+.opt{display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.toast{position:absolute;left:16px;right:16px;bottom:156px;background:#0b0b0b;color:#e2e2e2;border:1px solid #333;padding:12px 14px;border-radius:12px;font-size:13px;opacity:0;transform:translateY(10px);transition:.2s;z-index:30;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+/* panel */
+.panel{display:flex;flex-direction:column;gap:18px}
+.panel h1{font-size:26px;line-height:1.1;margin:0;text-wrap:balance}
+.panel .lede{color:var(--pm);margin:6px 0 0;font-size:14px}
+.box{background:var(--pink);border:1px solid var(--pl);border-radius:14px;padding:16px}
+.box h2{font-size:13px;margin:0 0 10px;color:var(--pm);font-weight:600}
+.notes{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:14px}
+.ctl{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;font-size:14px}
+.ctl+.ctl{border-top:1px solid var(--pl)}
+.ctl small{display:block;color:var(--pm);font-size:12px}
+.tog{display:flex;border:1px solid var(--pl);border-radius:10px;overflow:hidden;flex:none}
+.tog button{padding:8px 12px;min-height:38px;font-size:13px}
+.tog button[aria-pressed=true]{background:#9747ff;color:#fff}
+.cov{display:flex;flex-direction:column}
+.cov button{display:flex;justify-content:space-between;gap:12px;text-align:left;padding:9px 0;border-top:1px solid var(--pl);font-size:14px;min-height:40px}
+.cov button:first-child{border-top:0}
+.cov em{font-style:normal;color:#9747ff;font-size:13px;white-space:nowrap}
+.plain{margin:0;padding-left:18px;font-size:14px;display:flex;flex-direction:column;gap:6px;color:var(--pi)}
+.plain li span{color:var(--pm)}
+/* app mode: full-screen on a phone, no frame, no panel */
+html.app,html.app body{height:100%;overflow:hidden;background:#0b0b0b;overscroll-behavior:none}
+html.app .stage{display:block;padding:0}
+html.app .pwrap{position:fixed;inset:0;width:auto!important;height:auto!important}
+html.app .phone{width:100%;height:100%;border-radius:0;box-shadow:none;transform:none!important;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html.app .island{display:none}
+html.app .sbar{height:max(env(safe-area-inset-top),12px);padding:0}html.app .sbar>*{display:none}
+html.app .tabs{bottom:calc(14px + env(safe-area-inset-bottom)*.6)}
+html.app .mini{bottom:calc(86px + env(safe-area-inset-bottom)*.6)}
+html.app .toast{bottom:calc(156px + env(safe-area-inset-bottom)*.6)}
+html.app .view{padding-bottom:calc(164px + env(safe-area-inset-bottom)*.6)}
+html.app .sheet{padding-bottom:env(safe-area-inset-bottom);max-height:min(94%,calc(100% - env(safe-area-inset-top) - 8px))}
+html.app .panel{display:none}
+html.app.tools .panel{display:flex;position:fixed;inset:0;z-index:50;overflow-y:auto;background:var(--stage);padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 24px);max-width:none;width:auto}
+.appbar{display:none}html.app .appbar{display:flex;gap:8px;position:sticky;top:0;z-index:2}
+.appbar button,.appgo{flex:1;min-height:44px;border-radius:10px;background:var(--pi);color:var(--stage);font-weight:700;font-size:14px}
+.appbar button+button{background:none;color:var(--pi);border:1px solid var(--pl)}
+.appgo{width:100%;margin-top:12px;flex:none}html.app .appgo{display:none}
+@media (max-width:640px){.stage{grid-template-columns:minmax(0,1fr);justify-items:center}.pwrap{position:static}.panel{width:100%;max-width:520px}}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="pwrap" id="pwrap">
+    <div class="phone" id="phone" data-mode="dark">
+      <div class="island"></div>
+      <div class="sbar"><span>4:19</span><svg width="70" height="13" viewBox="0 0 70 13" aria-hidden="true"><g fill="currentColor"><rect x="0" y="8" width="3" height="5" rx="1"/><rect x="5" y="6" width="3" height="7" rx="1"/><rect x="10" y="3" width="3" height="10" rx="1"/><rect x="15" y="0" width="3" height="13" rx="1"/><path d="M30 4.5a10 10 0 0 1 13 0l-1.6 1.7a7.6 7.6 0 0 0-9.8 0zM33.2 8a5.5 5.5 0 0 1 6.6 0l-3.3 3.6z"/><rect x="47" y="1" width="21" height="11" rx="3" fill="none" stroke="currentColor" opacity=".5"/><rect x="49" y="3" width="15" height="7" rx="1.5"/></g></svg></div>
+      <main class="view" id="view"></main>
+      <div class="mini" id="mini"></div>
+      <nav class="tabs" id="tabs" aria-label="Main"></nav>
+      <div class="scrim" id="scrim"></div>
+      <section class="sheet" id="sheet" aria-modal="true" role="dialog" aria-label="Sheet"><button class="handle" data-a="close" aria-label="Close"><i></i></button><div class="sbody" id="sbody"></div></section>
+      <div class="toast" id="toast" role="status"></div>
+    </div>
+  </div>
+
+  <aside class="panel">
+    <div class="appbar"><button id="toolsX">Back to the app</button><button id="appOff">Exit app mode</button></div>
+    <div>
+      <h1>Black Rhino Radio: app update prototype</h1>
+      <p class="lede">The current BRR_APP Figma screens with the 18.11.2026 brief applied. Click through the phone; notes for each screen appear below. Shows, schedule, episodes, tracklists, events, articles, collections and most images are from blackrhinoradio.com (28 Nov 2026). Remaining photos are stand-ins from the Figma file.</p>
+    </div>
+    <div class="box">
+      <h2>On this screen</h2>
+      <ol class="notes" id="notes"></ol>
+    </div>
+    <div class="box" id="wbbox">
+      <h2>Component workbench</h2>
+      <div class="wtabs" id="wtabs"></div>
+      <div id="wopts"></div>
+    </div>
+    <div class="box">
+      <h2>Prototype controls</h2>
+      <div class="ctl"><div>App mode<small>Full screen, no frame or notes. To get back here: Account, cog, Prototype tools</small></div><div class="tog"><button id="appOn">Open</button></div></div>
+      <div class="ctl"><div>Device appearance<small>Native dark mode follows the system</small></div><div class="tog" id="modeTog"><button data-mode="light">Light</button><button data-mode="dark">Dark</button></div></div>
+      <div class="ctl"><div>Events picked for Home<small>The rail is hidden below 2</small></div><div class="tog" id="evTog"><button data-ev="0">0</button><button data-ev="1">1</button><button data-ev="2">2</button></div></div>
+      <div class="ctl"><div>Resident has uploaded events<small>Shows or hides the Events tab on the resident page</small></div><div class="tog" id="resTog"><button data-res="1">Yes</button><button data-res="0">No</button></div></div>
+    </div>
+    <div class="box">
+      <h2>Brief coverage: tap to open</h2>
+      <div class="cov" id="cov"></div>
+    </div>
+    <div class="box">
+      <h2>Open questions for the client</h2>
+      <ul class="plain">
+        <li>Schedule: inside Explore (as built) or back in the bottom bar? <span>It is one of the most visited sections on web; Home keeps two shortcuts to it.</span></li>
+        <li>Is “Explore” the right name, or should the tab say Video? <span>Video is its default tab.</span></li>
+        <li>Minimum number of events before the Home rail shows. <span>Set to 2 here.</span></li>
+        <li>Snippet length for Story shares: 15 or 30 seconds?</li>
+        <li>Day tabs on Schedule: carry over to the website for parity?</li>
+        <li>Chat: this update or the next one? <span>Not prototyped.</span></li>
+      </ul>
+    </div>
+    <div class="box">
+      <h2>For engineering, not in the prototype</h2>
+      <ul class="plain">
+        <li>Bio tab needs its own API field (artist bio), not the show description.</li>
+        <li>Instagram links: open the app if it's installed, otherwise prompt to install. Story cards can't hold a tappable link without Instagram's link sticker.</li>
+        <li>Home banner links open in-app screens, not the website.</li>
+        <li>AirPlay / Google Cast, forced-update prompt, analytics, iPad layout, Apple's glass effect, Play Store icon crop.</li>
+      </ul>
+    </div>
+  </aside>
+</div>
+
+<script>
+{
+const I={
+home:'<path d="M4 10.5 12 4l8 6.5V20h-5v-6h-6v6H4z"/>',
+radio:'<circle cx="12" cy="12" r="2"/><path d="M8 8a5.7 5.7 0 0 0 0 8M16 8a5.7 5.7 0 0 1 0 8M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/>',
+search:'<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/>',
+explore:'<circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
+user:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18c1.3-2.3 3.2-3.3 5.5-3.3s4.2 1 5.5 3.3"/>',
+play:'<path class="fill" d="M7 4.5v15l13-7.5z"/>',
+pause:'<path class="fill" d="M6 4h4v16H6zM14 4h4v16h-4z"/>',
+stop:'<path class="fill" d="M5 5h14v14H5z"/>',
+x:'<path d="M6 6l12 12M18 6 6 18"/>',cog:'<circle cx="12" cy="12" r="3"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M5.5 18.5l2.1-2.1M16.4 7.6l2.1-2.1"/><circle cx="12" cy="12" r="6.3"/>',up:'<path d="m6 15 6-6 6 6"/>',left:'<path d="m15 6-6 6 6 6"/>',right:'<path d="m9 6 6 6-6 6"/>',
+clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+bm:'<path d="M7 4h10v16l-5-3.5L7 20z"/>',
+heart:'<path d="M12 19s-7-4.3-7-9.3A4 4 0 0 1 12 7a4 4 0 0 1 7 2.7c0 5-7 9.3-7 9.3z"/>',
+share:'<path d="M12 15V4M8 8l4-4 4 4M6 12v7h12v-7"/>',
+ig:'<rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.6"/><circle class="fill" cx="16.7" cy="7.3" r="1"/>',
+airplay:'<path d="M6 17H4V5h16v12h-2"/><path d="m8 20 4-5 4 5z"/>',
+cast:'<path d="M3 17.5A3.5 3.5 0 0 1 6.5 21M3 13.5A7.5 7.5 0 0 1 10.5 21M3 9.5V5h18v14h-7"/>',
+b15:'<path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4h4"/><text x="12" y="15.3" font-size="7" text-anchor="middle" class="fill" font-family="Inter" font-weight="700">15</text>',
+f15:'<path d="M20 12a8 8 0 1 1-2.5-5.8M20 4v4h-4"/><text x="12" y="15.3" font-size="7" text-anchor="middle" class="fill" font-family="Inter" font-weight="700">15</text>',
+link:'<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>',
+pin:'<path d="M12 21s6-6 6-11a6 6 0 0 0-12 0c0 5 6 11 6 11z"/><circle cx="12" cy="10" r="2"/>'
+};
+const ic=(n,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const img=n=>n.startsWith('real/')?`img/${n}.webp`:`img/${n}.jpg`;
+const IMAP={"show:black-rhino-x-radio-alhara": "real/show-black-rhino-x-radio-alhara", "show:din-eter": "real/show-din-eter", "show:balearic-japan": "real/show-balearic-japan", "ep:Dim Light|23.11.2026": "real/ep-dim-light-23-11-2026", "ep:Deep Field|19.11.2026": "real/ep-deep-field-19-11-2026", "ep:That Don't Impress Me Much|19.11.2026": "real/ep-that-don-t-impress-me-much-19-11-2026", "ep:Den of Sound|16.11.2026": "real/ep-den-of-sound-16-11-2026", "ep:Steppin' Forward|13.11.2026": "real/ep-steppin-forward-13-11-2026", "ep:Vibe|11.11.2026": "real/ep-vibe-11-11-2026", "ep:120 Minutes|10.11.2026": "real/ep-120-minutes-10-11-2026", "ep:Free Delivery|06.11.2026": "real/ep-free-delivery-06-11-2026", "vid:Once Bitten|24.11.2026": "real/vid-once-bitten-24-11-2026", "vid:Dim Light|23.11.2026": "real/vid-dim-light-23-11-2026", "vid:THE WOODEN FLOOR|23.11.2026": "real/vid-the-wooden-floor-23-11-2026", "vid:Geeked out|20.11.2026": "real/vid-geeked-out-20-11-2026", "vid:swagboywozzy|20.11.2026": "real/vid-swagboywozzy-20-11-2026", "vid:Radio Muncheez|19.11.2026": "real/vid-radio-muncheez-19-11-2026", "ep:Bucharest Pressure|26.11.2026": "real/ep-bucharest-pressure-26-11-2026", "ep:Detachments|26.11.2026": "real/ep-detachments-26-11-2026", "ep:Tasty Toast|26.11.2026": "real/ep-tasty-toast-26-11-2026", "ep:HIP HOP LA FEMININ|26.11.2026": "real/ep-hip-hop-la-feminin-26-11-2026", "ep:Storyboard Sounds|26.11.2026": "real/ep-storyboard-sounds-26-11-2026", "ep:WUPPERCUT|25.11.2026": "real/ep-wuppercut-25-11-2026", "ep:CHAMPION SOUND|25.11.2026": "real/ep-champion-sound-25-11-2026", "ep:*SWAMP-DUMP*|25.11.2026": "real/ep-swamp-dump-25-11-2026", "ep:Crying in the Club|25.11.2026": "real/ep-crying-in-the-club-25-11-2026", "ep:LazyHour presents Babalonia|25.11.2026": "real/ep-lazyhour-presents-babalonia-25-11-2026", "ev:ALT Jazz: Ill Considered": "real/ev-alt-jazz-ill-considered", "ev:Black Rhino Residency: IZCO & Camille Munn (Brighter Days Family)": "real/ev-black-rhino-residency-izco-camille-munn-brighter-days-fam", "post:5 Essentials: DJ Spanish Fly": "real/post-5-essentials-dj-spanish-fly", "post:Al Wootton: Signposting the Darkness": "real/post-al-wootton-signposting-the-darkness", "post:Mark Ernestus: Crossing Borders & Decades": "real/post-mark-ernestus-crossing-borders-decades", "col:Rain": "real/col-rain", "col:Two Wrongs": "real/col-two-wrongs", "col:A walk through the city": "real/col-a-walk-through-the-city", "col:Music for rainbows": "real/col-music-for-rainbows", "col:Sound System": "real/col-sound-system"};
+const R=(k,f)=>IMAP[k]||f;
+const EPX={"Bucharest Pressure|26.11.2026": {"sd": "Bucharestpressure is a series of monthly radio shows on Black Rhino Radio: two hours of wonky Drum & Bass, electronic music and avant-garde sound, not conforming to predictable trends.", "d": "This episode features a guest mix from Disstresor in the second hour of the show, invited by the program's host, Brusten.", "tl": []}, "Detachments|26.11.2026": {"sd": "Detach yourself for an hour. Ambient, experimental & hypnotic rhythms.", "d": "As the cold draws in, this episode looks to the equator; tropical seas, humid forests and storms on the horizon.", "tl": [["William Orbit", "Into The Paradise"], ["Terre Thaemlitz", "Raw Through A Straw"], ["The Orb", "A Huge Ever Growing Pulsating Brain That Rules From The Centre Of The Ultraworld"], ["Izabela Dłużyk", "The Call of The Toucan"], ["300 Degrees", "Virstu"], ["Man Parrish", "Water Sports"]]}, "Tasty Toast|26.11.2026": {"sd": "A monthly transmission of new arrivals, overlooked gems, accidental masterpieces and other fine musical distractions. Toasted and served by Electric Brother.", "d": "", "tl": []}, "HIP HOP LA FEMININ|26.11.2026": {"sd": "HIP HOP LA FEMININ. All caps, no abbreviation. An ever evolving spectrum of the feminine perspective, on the hip hop culture and life in general.", "d": "", "tl": [["ScarLip", "No Statements"], ["Jean Deaux", "Streets"], ["Coma-Chi", "バイブレイション"], ["AJzuLIACOSTA", "Vocè Nāo É Meu Homen"], ["Rocky Rivera and Otayo Dubb", "Long Kiss Goodnight"], ["Rapsody ft Baby Tate", "A Ballad for Homegirls"]]}, "Storyboard Sounds|26.11.2026": {"sd": "Have you ever wondered what music your favourite comic book heroes would listen to? Vlad will try to answer this question.", "d": "He was born with a voice that could crack a mountain. Blackagar Boltagon grew up behind soundproof walls, in a suit that sucked the energy before it left his throat.", "tl": [["Arcade Fire", "My Body Is a Cage"], ["Duke Ellington & John Coltrane", "In a Sentimental Mood"], ["Depeche Mode", "Enjoy the Silence"], ["Pink Floyd", "Brain Damage"], ["Moderat", "Bad Kingdom"], ["Photek", "Ni Ten Ichi Ryu"]]}, "WUPPERCUT|25.11.2026": {"sd": "From dub to jungle, breaks to drum&bass: expect bass-heavy selections with a playful punch. Your monthly dose of rhythm therapy, no helmets provided.", "d": "", "tl": []}, "CHAMPION SOUND|25.11.2026": {"sd": "CHAMPION SOUND, the monthly showcase that brings the weight of sound system culture to the forefront, with guest artists, DJs and producers pushing the boundaries of sound.", "d": "", "tl": [["Mellon", "Nymph"], ["Mellon", "The Spin"], ["Hitman x Sgt Pokes", "Sasquatch"], ["Dprtndrp", "Fury"], ["Wingz", "Encounter"], ["Substrada", "Eternal"]]}, "*SWAMP-DUMP*|25.11.2026": {"sd": "We ain't too deep in the woods, and close enough to the gas station. The bass is doin' ripples on the swamp and it looks kinda sick.", "d": "", "tl": []}, "Crying in the Club|25.11.2026": {"sd": "Crying in the Club is a monthly broadcast of slightly experimental house and techno curated to encompass the feelings you leave on the dancefloor.", "d": "", "tl": []}, "LazyHour presents Babalonia|25.11.2026": {"sd": "Babalonia show is a melting pot for music as Babylon was for languages: unpopular great music from all over the world, raw or modernised.", "d": "The theme for today on LazyHour presents Babalonia is Japanese Jazz. Dubase handpicks tracks from Jiro Iganaki, Tohru Aizawa, Masahiko Satoh, and Aoyama Gakuin.", "tl": []}, "Dim Light|23.11.2026": {"sd": "Dim Light is a series delving into the deeper roots of electronic music, exploring stripped-back soundscapes in dub techno and ambient.", "d": "This episode is a take-over by Pandan, invited by the show's host, Dorr. Pandan, a passionate digger with an unmatched love and curiosity for music.", "tl": []}, "Deep Field|19.11.2026": {"sd": "Deep Field is a showcase of dub techno, ambient, and hypnotic electronic music. Hosted by Barcelona based dj and producer Trenkah.", "d": "", "tl": [["Rainforest Spiritual Enslavement", "Killer Whales Sleep With One Eye Open"], ["Mown", "Calypso"], ["HCY", "Bad Drift"], ["Ness", "Transilient (Vladw Remix)"], ["Drunken Kong", "Realize"], ["Anders Hellberg", "Curved Time Line"]]}, "That Don't Impress Me Much|19.11.2026": {"sd": "Soundtrack for your thoughts. Easy listening hard thinking music that takes you from X to Y to Z.", "d": "", "tl": []}, "Den of Sound|16.11.2026": {"sd": "A monthly podcast for those who seek out experimental music, ambient, downtempo and everything in-between.", "d": "", "tl": []}, "Steppin' Forward|13.11.2026": {"sd": "Steppin' Forward is a monthly show dedicated to exploring dub's long lasting influence on electronic music.", "d": "", "tl": [["Hatti Vatti Feat Echo Ranks", "Great"], ["Jafu", "Foam"], ["Tenshu, Shan", "Porta"], ["Jafu", "No More"], ["Contactghost", "Spelling Mistake"], ["Carre", "Warm Light"]]}, "Vibe|11.11.2026": {"sd": "At the root of this one there is discovery and sharing: music spreads like a net from song to song, ear to ear, heart to heart.", "d": "", "tl": [["Batu & Donato Dozzy", "Bloom"], ["Elena Pinderhughes", "if i'm being honest"], ["Djrum", "Leave Me Alone"], ["The Bug, Friday Night Plans", "If"], ["Lapalux", "It grows out of this rotten earth"], ["Matthew Herbert", "(why are volunteers delivering) essential toiletries"]]}, "120 Minutes|10.11.2026": {"sd": "In loving memory of those times when one would stumble upon strange, unidentified broadcasts in the middle of the night.", "d": "", "tl": [["Burka Band", "Burka Blue"], ["Sone Institute", "Tradition And Dream"], ["Martin Denny", "Singing Bamboos"], ["Necro", "I Need Drugs"], ["Charlotte Ercoli", "Remember Blushing"], ["Whirr", "Flashback"]]}, "Free Delivery|06.11.2026": {"sd": "A show about connecting dots, where songs of many eras and genres are let to interact freely. Somewhere between a place for reflection and a car boot sale.", "d": "Reporting from London, this is Rev with today's forecast: grey skies meet warm electronic music. Expect ambient, scattered breaks and a steady flow of Y2K gems.", "tl": [["Schneider TM vs. KPT", "Chotto Matte"], ["Ruby", "Sweet Is"], ["Will Hofbauer", "Sling Sling"], ["Pinback", "Penelope"], ["Boof", "Chicken With Waffles"], ["Igaxx", "Future Raw"]]}, "Once Bitten|24.11.2026": {"sd": "Physically here, mentally all over the globe, Mangostan collects bits and pieces from wherever his mind happens to wander.", "d": "", "tl": [["Johan Blende", "Amor"], ["LS Plus", "If You Call My Name"], ["A Vision Of Panorama", "Essence (feat. Meora)"], ["Ezra Collective", "Well Organised"], ["Chaos In The Cbd", "I Wanna Tell Somebody"], ["Voilaaa", "Love and Death"]]}, "THE WOODEN FLOOR|23.11.2026": {"sd": "The Wooden Floor is a monthly show fuelled by honest love for good music, inspired by being on the dancefloor.", "d": "", "tl": []}, "Geeked out|20.11.2026": {"sd": "Once a month, Dana or guest selectors go fully geeked out, diving deep into rare and authentic tracks.", "d": "Through meandering searches for musical freedom comes Andu, an enthusiast of unruly creativity across 80s electronics and their descendants.", "tl": []}, "swagboywozzy|20.11.2026": {"sd": "Wozzy moves fluidly between fractured hip-hop grooves, warped lo-fi R&B, and the sharp momentum of UK garage and breaks.", "d": "", "tl": []}, "Radio Muncheez|19.11.2026": {"sd": "Hosted by Avram, the show explores carefully selected sounds from across rave culture, ambient exploration and rare electronic music.", "d": "This episode features a takeover by Beje, invited by the show's host, Avram.", "tl": []}};
+const SHOWX={"black-rhino-x-radio-alhara": "Black Rhino Radio teams up with Palestinian radio station Radio alHara for an ongoing monthly residency with slots on each station. Each episode, the stations select a different broadcaster to host.", "din-eter": "\"Din Eter\" is Gruia's invitation to a journey of contemplation and dance: two hours through the vastness of Space, the stubborn illusion of Time and the uncharted depths of the Self.", "balearic-japan": "Balearic and chill music introduced by Yuki Kawamura, DJ and producer, owner of warmup dj bar and Shibuya OIRAN on Dogenzaka.", "jazzunit": "\"Do we have Romanian jazz bands who play their own music?\" lauræn has heard these questions so many times that jazzunit sets out to answer them.", "all-aboard": "Issa is selecting music for all the magical creatures, the late bloomers, the summer flowers, and the rain lovers. From jazz to hip hop, with a scent of world music.", "hopscotch": "Named after the childhood game, Hopscotch is a show through which you can playfully jump from genre to genre, mood to mood.", "wuppercut": "From dub to jungle, breaks to drum&bass: expect bass-heavy selections with a playful punch. Your monthly dose of rhythm therapy, no helmets provided."};
+const COLX={"Rain": "Some days, sitting inside and watching the droplets roll down your window is enough. This collection is meant to soundtrack the rain.", "Two Wrongs": "Two wrongs don't always make a right, but two tracks might. A clash of styles highlighting the city's sounds, energy, and people.", "A walk through the city": "Let your mind and feet wander the streets under the spell of ambient. Laid-back, downtempo music, with a dash of the unexpected.", "Music for rainbows": "A collection of jazz, funk, and soul shows aired on Black Rhino Radio by our broadcasters and guests.", "Sound System": "Step into the bass culture: roots reggae, dub, lovers rock, dancehall, steppers, and all sorts of bass music infused riddims."};
+const POSTX={"5 Essentials: DJ Spanish Fly": "Rap histories usually reach Memphis after New York, Los Angeles, New Orleans, and Atlanta have had their say. But Memphis rap didn’t need the spotlight; it spread on cassette, hand to hand, and trunk to trunk.\nBefore Three 6 Mafia broke through, a South Memphis kid named Antonio Kimbrough was the house DJ at Club No Name. At home, he dubbed mixtapes using little more than a Radio Shack boombox, slipping his own songs between 808-heavy rap records.\nOn October 22, Fly plays at Control Club for Black Rhino Radio's Two Wrongs series, on a bill with Kush Jones. Before you hit the club, educate yourself with these five essentials from the Godfather of Memphis rap.", "Al Wootton: Signposting the Darkness": "Last December, Al Wootton released Glorias. The EP folds together samples of composers Francisco Franco drove into exile, along with field recordings of the Spanish countryside.\nIt is the most direct statement from a producer who, since retiring Deadboy, has spent years making records with an eye on a darkening world. On October 17, he brings that music to Control, on the Black Rhino Residency #29 bill with Mark Ernestus.\nWootton's politics live in the paratext, the titles, and the sleeve notes. He leaves the online lecturing to others, but listeners who know their history will find them.", "Mark Ernestus: Crossing Borders & Decades": "Mark Ernestus helped conjure dub techno from the backroom haze of a Kreuzberg record shop, then let its bassline take him from Berlin’s concrete to Dakar’s dust.\nOn Saturday, October 17, he headlines Black Rhino Residency #29 at Control Club, flanked by British producer Al Wootton, with the Riddim Bandits Sound System bringing the speakers.\nErnestus’s immeasurable legacy rests in the carriers he’s built, smuggling sound culture across borders and decades. First, there was a Kreuzberg record shop. Most recently, a bunker in Wuppertal."};
+const EVX={"ALT Jazz: Ill Considered": "ALT Jazz’s final instalment of 2026 brings another showcase of modern jazz talent to the Berlin Room of Control Club on December 14th. Ill Considered create freely improvised music, based loosely around simple pre-written themes or composed on the spot.", "Black Rhino Residency: IZCO & Camille Munn (Brighter Days Family)": "As the nights get colder, we find ourselves thinking of brighter days: a special instalment of our residencies at Control Club on December the 5th. Hailing from Hackney, London, IZCO merges UK Bass, Garage, Jungle, Grime, Broken Beat and Reggae."};
+
+/* content and images pulled from blackrhinoradio.com (API, 28 Nov 2026); Figma photos fill gaps */
+const IMGS=['dj-red','dj-headphones','portrait','dj-cap','courtyard','dj-pioneer','crowd'];
+const slug=t=>t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const WEEK=[[["07:00", "11:00", "Who ate my cereal?", "Black Rhino Radio", null, 0], ["11:00", "12:00", "All Aboard", "Issa", null, 1], ["12:00", "13:00", "Black Rhino x Radio alHara", null, "Admina", 1], ["13:00", "15:00", "Din Eter", "Gruia", "os ros", 1], ["15:00", "16:00", "Balearic Japan", "Yuki Kawamura", null, 1], ["16:00", "17:00", "jazzunit", "lauræn", null, 1], ["17:00", "18:00", "Hopscotch", "Kelabrasu", null, 1], ["18:00", "20:00", "DVRS", "Jaheyo", null, 1], ["20:00", "21:00", "Detachments", "Moll+", null, 1], ["21:00", "22:00", "Laetizia", null, null, 1], ["22:00", "07:00", "Drink water & sleep more", "Black Rhino Radio", null, 0]], [["07:00", "11:00", "Who ate my cereal?", "Black Rhino Radio", null, 0], ["11:00", "13:00", "Canapele", "TCFC", null, 1], ["13:00", "14:00", "Flageolet", "Nora", null, 1], ["14:00", "15:00", "Gospel Overdose", "Horia", null, 1], ["15:00", "17:00", "Afternoon Delights", "Virchill", null, 1], ["17:00", "18:00", "Once Bitten", "Mangostan", null, 1], ["18:00", "19:00", "Real BAE Shit", "Iza", null, 1], ["19:00", "20:00", "Steppin' Forward", "Charms", null, 1], ["20:00", "22:00", "Alcalina", null, null, 1], ["22:00", "07:00", "Drink water & sleep more", "Black Rhino Radio", null, 0]], [["07:00", "11:00", "Who ate my cereal?", "Black Rhino Radio", null, 0], ["11:00", "12:00", "Afro Viking Samurai", "peceka", null, 0], ["12:00", "13:00", "Grey City Jazz", "Codin", null, 0], ["13:00", "14:00", "WaxWorks", "Nyboe", null, 0], ["14:00", "16:00", "Make up your mind", "Dragos Ilici", null, 1], ["16:00", "17:00", "Low End Theory", "Drao", null, 0], ["17:00", "19:00", "on the flipside", "flipside", null, 0], ["19:00", "20:00", "Fistfight in the Garden of Earthly Delights", "4142", null, 1], ["20:00", "21:00", "Freshly Baked Beats", "Kpchon & Mircha", null, 0], ["21:00", "22:00", "Bedroom Honeymoon", "Kadjavsi", null, 0], ["22:00", "07:00", "Drink water & sleep more", "Black Rhino Radio", null, 0]], [["07:00", "11:00", "Who ate my cereal?", "Black Rhino Radio", null, 0], ["11:00", "13:00", "Canapele", "TCFC", null, 0], ["13:00", "14:00", "MONOSPATIAT", "LOCAL DESIGN CIRCLE", null, 0], ["14:00", "15:00", "Teleptap", "Paluca", null, 1], ["15:00", "16:00", "Peapod", "Herne", null, 0], ["16:00", "17:00", "jazzunit", "lauræn", null, 0], ["17:00", "19:00", "Dub Transmission", "Alecsey", null, 0], ["19:00", "20:00", "Pathways", "ANIN", null, 0], ["20:00", "22:00", "Silent Hustle", "mareean", null, 0], ["22:00", "07:00", "Drink water & sleep more", "Black Rhino Radio", null, 0]], [["07:00", "11:00", "Who ate my cereal?", "Black Rhino Radio", null, 0], ["11:00", "12:00", "Gospel Overdose", "Horia", null, 0], ["12:00", "13:00", "Internet Blue G", "Blue G", null, 0], ["13:00", "15:00", "Afternoon Delights", "Virchill", null, 0], ["15:00", "16:00", "here & now", "tia", null, 0], ["16:00", "17:00", "20hz PLUS", "Iosif Stefan", null, 0], ["17:00", "18:00", "BeZen", "Dumitra", null, 0], ["18:00", "19:00", "Real BAE Shit", "Iza", null, 1], ["19:00", "21:00", "pulse/tone switch", "localhost", null, 0], ["21:00", "22:00", "BassDrive", "Jah Bass", "k.o", 0], ["22:00", "07:00", "Drink water & sleep more", "Black Rhino Radio", null, 0]], [["07:00", "11:00", "Who ate my cereal?", "Black Rhino Radio", null, 0], ["11:00", "13:00", "Afro Latin What?!", "Linha Azul", null, 0], ["13:00", "14:00", "That Don't Impress Me Much", "XYZ", null, 0], ["14:00", "15:00", "swagboywozzy", null, null, 1], ["15:00", "16:00", "OmniSoundscape", "Kundarini", null, 0], ["16:00", "18:00", "Trippin Rippin", "Kidahm", null, 0], ["18:00", "19:00", "Soulheads", "Rapala", null, 0], ["19:00", "20:00", "Ital Vibration", "Little Tree", null, 0], ["20:00", "21:00", "subfield", "Mauzius", null, 0], ["22:00", "07:00", "Drink water & sleep more", "Black Rhino Radio", null, 0]]];
+const RAWEP={latest:[{"s": "Bucharest Pressure", "h": "Brusten", "g": "Disstresor", "d": "26.11.2026", "gn": ["Drum & Bass", "Dubstep"]}, {"s": "Detachments", "h": "Moll+", "g": null, "d": "26.11.2026", "gn": ["Ambient", "House"]}, {"s": "Tasty Toast", "h": "Electric Brother", "g": null, "d": "26.11.2026", "gn": ["Electronica", "World"]}, {"s": "HIP HOP LA FEMININ", "h": "Gabriela Nicolae", "g": null, "d": "26.11.2026", "gn": ["Hip Hop", "Rap"]}, {"s": "Storyboard Sounds", "h": "Vlad Sandu", "g": null, "d": "26.11.2026", "gn": ["Alternative", "Indie"]}, {"s": "WUPPERCUT", "h": "BTA", "g": null, "d": "25.11.2026", "gn": ["Drum & Bass", "Jungle"]}, {"s": "CHAMPION SOUND", "h": "HIGH KULTURE", "g": null, "d": "25.11.2026", "gn": ["Dubstep"]}, {"s": "*SWAMP-DUMP*", "h": "CUSCREW", "g": null, "d": "25.11.2026", "gn": ["Hip Hop", "Trap"]}, {"s": "Crying in the Club", "h": "lucashenco", "g": null, "d": "25.11.2026", "gn": ["House", "Techno"]}, {"s": "LazyHour presents Babalonia", "h": "Dubase", "g": null, "d": "25.11.2026", "gn": ["Acoustic"]}],picks:[{"s": "Dim Light", "h": "Dorr", "g": "Pandan", "d": "23.11.2026", "gn": ["Ambient", "Dub Techno"]}, {"s": "Deep Field", "h": "Trenkah", "g": null, "d": "19.11.2026", "gn": ["Dub Techno", "Techno"]}, {"s": "That Don't Impress Me Much", "h": "XYZ", "g": null, "d": "19.11.2026", "gn": ["Electronica", "R&B", "Rap"]}, {"s": "Den of Sound", "h": "Whoann", "g": null, "d": "16.11.2026", "gn": ["Ambient", "Experimental", "IDM"]}, {"s": "Steppin' Forward", "h": "Charms", "g": null, "d": "13.11.2026", "gn": ["Dub Techno", "Dubstep"]}, {"s": "Vibe", "h": "Lady Mama Master", "g": null, "d": "11.11.2026", "gn": ["Experimental"]}, {"s": "120 Minutes", "h": "The Cristea Institute", "g": null, "d": "10.11.2026", "gn": ["Ambient", "Experimental", "Indie"]}, {"s": "Free Delivery", "h": "Rev", "g": null, "d": "06.11.2026", "gn": ["Ambient techno", "IDM", "Trip hop"]}],extra:[{"s": "Crickets on the Moon", "h": "Low Freq", "g": null, "d": "03.07.2025", "gn": ["Dub", "Reggae"]}, {"s": "aim+wall", "h": "matei dj, noidzsh, djfacmuzica", "g": null, "d": "15.04.2022", "gn": ["Alternative", "Breaks", "Dub"]}, {"s": "jazzunit", "h": "lauræn", "g": null, "d": "20.10.2026", "gn": ["Contemporary Jazz", "Soul", "UK Jazz"]}, {"s": "Road To Zion", "h": "Riddim Bandits", "g": null, "d": "21.10.2022", "gn": ["Dub", "Reggae", "Roots"]}],videos:[{"s": "Once Bitten", "h": "Mangostan", "g": null, "d": "24.11.2026", "gn": ["Boogie", "Brazilian", "Soul"]}, {"s": "Dim Light", "h": "Dorr", "g": "Pandan", "d": "23.11.2026", "gn": ["Ambient", "Dub Techno"]}, {"s": "THE WOODEN FLOOR", "h": "Irina Mele", "g": null, "d": "23.11.2026", "gn": ["House", "Techno"]}, {"s": "Geeked out", "h": "Dana", "g": "Andu", "d": "20.11.2026", "gn": ["Ambient", "Electro", "Industrial"]}, {"s": "swagboywozzy", "h": null, "g": null, "d": "20.11.2026", "gn": ["Grime", "Hip Hop", "Rap"]}, {"s": "Radio Muncheez", "h": "Avram", "g": "Beje", "d": "19.11.2026", "gn": ["Ambient", "Electro", "Techno"]}]};
+const SHOWS=[];const SHX={};
+const addShow=(title,host,genres)=>{const id=slug(title);let x=SHX[id];if(!x){x=SHX[id]={id,title,host:host||'Black Rhino Radio',img:IMGS[SHOWS.length%IMGS.length],genres:[],sched:'',desc:'Show description comes from the website.',bio:'The artist bio comes from the website’s bio field for '+(host||title)+'.'};SHOWS.push(x)}(genres||[]).forEach(g=>x.genres.includes(g)||x.genres.push(g));return x};
+const etitle=e=>e.s+(e.h?' w/ '+e.h:'')+(e.g?' & '+e.g:'');
+let en=0;const mkEp=e=>{const sh=addShow(e.s,e.h,e.gn);const im=R('ep:'+e.s+'|'+e.d,IMGS[(en+2)%IMGS.length]);if(im.startsWith('real/')&&!sh.real){sh.img=im;sh.real=1}const x=EPX[e.s+'|'+e.d]||{};if(x.sd&&sh.desc.startsWith('Show description'))sh.desc=x.sd;return {id:'e'+(++en),show:sh.id,title:etitle(e),date:e.d,img:im,desc:x.d||'',tl:x.tl||[],dur:en%3?3600:7200,genres:e.gn}};
+const EPS=RAWEP.latest.map(mkEp);const PICKS=RAWEP.picks.map(e=>{const x=mkEp(e);EPS.push(x);return x.id});RAWEP.extra.forEach(e=>EPS.push(mkEp(e)));
+const VIDEOS=RAWEP.videos.map((e,i)=>{const sh=addShow(e.s,e.h,e.gn);const dur=[3540,3605,7180,3590,3480,3615][i];const im=R('vid:'+e.s+'|'+e.d,IMGS[(i+6)%IMGS.length]);if(!sh.real){sh.img=im;sh.real=1}const x=EPX[e.s+'|'+e.d]||{};if(x.sd&&sh.desc.startsWith('Show description'))sh.desc=x.sd;return {id:'v'+(i+1),t:etitle(e),title:etitle(e),img:im,desc:x.d||'',tl:x.tl||[],d:(dur>=3600?Math.floor(dur/3600)+':':'')+String(Math.floor(dur%3600/60)).padStart(dur>=3600?2:1,'0')+':'+String(dur%60).padStart(2,'0'),dur,date:e.d,show:sh.id,genres:e.gn,video:true}});
+const WD=['Sat','Sun','Mon','Tue','Wed','Thu'];
+WEEK.forEach((day,i)=>day.forEach(([a,b,t,h])=>{const sh=addShow(t,h);if(!sh.sched)sh.sched='Next: '+WD[i]+', '+a}));
+const EVENTS=[{t:'Black Rhino Residency: IZCO & Camille Munn (Brighter Days Family)',d:'Sat 5 Dec',v:'Control Club',img:R('ev:Black Rhino Residency: IZCO & Camille Munn (Brighter Days Family)','crowd')},{t:'ALT Jazz: Ill Considered',d:'Mon 14 Dec',v:'Control Club',img:R('ev:ALT Jazz: Ill Considered','portrait')}];
+const PASTEV=[['Two Wrongs: Actress','19.11.2026','Control Club'],['Alt Jazz: DJ Babu & Rakaa','16.11.2026','Control Club'],['Black Rhino Residency: King Alpha, Ital Power','07.11.2026','Control Club'],['Alt Jazz: Elijah Fox','02.11.2026','Control Club']];
+const REV=[{"t": "SHY FX & RAGE", "d": "13.11.2026", "v": "Club Guesthouse", "show": "WUPPERCUT"}, {"t": "SWAMP KRU at AZ", "d": "14.11.2026", "v": "AZ Wuppertal", "show": "WUPPERCUT"}, {"t": "aim+wall presents: DJ Nigga Fox", "d": "12.11.2026", "v": "Control Club", "show": "aim+wall"}, {"t": "Why NOD?", "d": "20.11.2026", "v": "NOD", "show": "BeZen"}, {"t": "DEEP CUTS: HIP HOP VINYL NIGHT - FREE ENTRANCE", "d": "07.11.2026", "v": "Meat City Music Club / MCMC", "show": "WaxWorks"}].map((e,i)=>({...e,show:slug(e.show),img:IMGS[(i+3)%IMGS.length]}));
+const READ=[["5 Essentials: DJ Spanish Fly", "Cover story", "20.10.2026", "Rap histories usually reach Memphis after New York, Los Angeles, New Orleans, and Atlanta have had their say. But Memphis rap didn’t need the spotlight; it spread on cassette, hand to hand, and trunk to trunk."], ["Al Wootton: Signposting the Darkness", "Cover story", "14.10.2026", "Dub has been with Wootton for 25 years, since college friends played him King Tubby and Scientist. A little later, he was going to see Jah Shaka and getting into Basic Channel and Rhythm & Sound records."], ["Mark Ernestus: Crossing Borders & Decades", "Cover story", "13.10.2026", "Ernestus’s immeasurable legacy rests in the carriers he’s built, smuggling sound culture across borders and decades. First, there was a Kreuzberg record shop. Most recently, a bunker in Wuppertal, with Basic Channel records passing through it all."], ["ALT Jazz: Yoni Mayraz Trio Photos", "Photos", "29.09.2026", ""], ["Black Rhino Residency: Local Warriors Photos", "Photos", "20.09.2026", ""], ["Autechre: 4 Decades Working in the Dark", "Cover story", "18.09.2026", "On October 7, Black Rhino Radio brings Autechre to Club Guesthouse for the experimental electronic duo's first visit to Romania."]].map(([t,tag,date,ex],i)=>({t,tag,date,ex,by:POSTX[t]?'Steve Rickinson':'Black Rhino Radio',body:POSTX[t]||'',img:R('post:'+t,['dj-pioneer','dj-cap','dj-headphones','portrait','crowd','dj-red'][i])})).concat([{t:'Radio Flouka: Parisian Echoes of the MENA',tag:'Feature',img:'art-hero',by:'Steve Rickinson',date:'03.04.2025',full:true}]).map((a,i)=>({...a,id:'r'+i}));
+const ARTICLE=[{"lead": "Radio Flouka is a resplendent guide to cultural, political, and musical synthesis in Paris's vibrant cultural belly. Amidst the chic cafes and historic boulevards, a different kind of revolution is happening—not with protests and placards, but with beats and basslines. With over 100 residents from 50 cities worldwide, Radio Flouka is renowned for its grassroots and regionally focused curation. At its helm is Haroun Ben Hmida, a Tunisian expat who weaves a narrative of integration, identity, and resistance amidst the backdrop of ongoing geopolitical tensions and social struggles affecting the Middle East and North Africa (MENA) and broader Global South."}, {"img": "art-a2"}, {"h": "From Tunisia to Paris"}, {"p": "Ben Hmida's migration from Tunisia to Paris in 2014 was a quest for greater opportunities amidst the economic and social challenges back home. \"Everyone in Tunisia, my age and generation, wants to leave because of the economic context,\" Haroun recounts. When you're in Tunisia, you cannot travel so much in Europe and the world because you need a visa. The local currencies are also too low,\" he adds. \n\nThe journey was also marked by Haroun’s academic and professional background. \"I studied computer science and am a software developer,\" he shares. These technical skills facilitated his transition into the Parisian job market, where he secured employment in IT, supporting his livelihood and becoming an asset in launching and managing an online radio station. \"The good thing about Paris is that it's very cosmopolitan,\" Haroun reflects. \"I met people from Egypt, Morocco, Algeria here, not in Tunisia. In Tunisia, we only have Tunisians.\" This diverse cultural milieu inspired Haroun to ask: \"Why not create a platform that could be a voice for all these people from different countries?\". \n\nBen Hmida's passion for electronic music and alternative genres was another driving force, given his journey as a DJ intertwines with Radio Flouka's. His initial interest back home as a listener with Tunis' World of Bass collective grew into a deeper engagement with the DJ community in Paris. \"In 2016, I started DJing, which helped me connect with many people in the music scene,\" he recounts. Haroun's DJ sets as D3MOR often reflect the diverse influences and genres he aims to promote through Radio Flouka. \"I play a lot of electronic music, but I also enjoy mixing in hip-hop, bossa nova, and other groovy styles,\" he explains."}, {"img2": ["art-a2", "art-hero"]}, {"h": "The Genesis of Radio Flouka"}, {"p": "\"When we launched, we were three guys, but I was the one pushing the idea of the web radio,\" Haroun recalls the station's early days. Initially, the team intended to cover both music and political issues. \"We started to focus more on music but still feature political content when possible,\" he notes on the station's ongoing commitment to both cultural and political programming across its channels. \n\n\"When I started it, I didn't have a studio; it was 100% online,\" Haroun recalls. The first physical space for Radio Flouka was nontraditional in the suburbs of Paris. \"The first studio was in an occupied building, not a squat, but a corporate squat,\" he explains. This arrangement provided a low-cost solution and a starting point for the station's physical presence.\n\nCurrently, Radio Flouka operates out of a studio in a suburban public garden. \"We are now based in a place called Vive Les Groues, Haroun shares. This Nanterre setting offers a serene environment and aligns with the station's community-focused values. Across the locations activities, there is a strong eco and artistic focus. A compost school, food collective, honey bee sanctuary, and more can be found on its premisis.\n \nCentral to Radio Flouka's mission is its role in fostering cultural integration among MENA expatriates in Paris. \"We prioritize people from the MENA region and also focus on gender balance, pushing more for female DJs,\" Haroun says of its curation approach. He further emphasizes the importance of representation, noting, \"When you come from another country, it's harder to get known and recognized in the local music scene.\""}, {"q": "Why not create a platform that could be a voice for all these people from different countries?", "by": "Haroun Ben Hmida"}, {"h": "Cultural Integration and Community-Building"}, {"p": "For Haroun, the concept of community extends beyond mere geography or shared interests; it encompasses a sense of belonging and mutual support. \"Community is about creating a space where people can express themselves freely and connect with others,\" he explains. But he also acknowledges the challenges of building a community in the digital age. \"Today, we often live in virtual bubbles, which can be isolating.\" To counter this, Radio Flouka emphasizes physical gatherings and events to foster real-world connections. \"We do events to showcase the radio and connect physically with our audience,\" he explains. These events range from intimate sessions to larger gatherings, providing a platform for both established and emerging artists.\n\nThe events are varied and strategically planned to maximize impact and engagement through primarily club and bass music. \"We try to do one event every two months, sometimes more,\" Haroun says. These include Friday night sessions where DJs perform live sets that are recorded and broadcasted. Some of the names appearing are Deena Abdelwaheed, Aquarian, 3Phaz, Asifeh, and more.  \n\nThe choice of venues for these events is equally important, reflecting Radio Flouka's eclectic and underground nature. \"We have a kind of residency at La Station-Gare de mines,\" Haroun mentions, noting the importance of this partnership in establishing a regular presence in the Parisian music scene. They also work with other venues like La Marbrerie, La Machine du Moulin Rouge, and Petit Bain—spaces that support diverse musical acts and cultural events."}, {"img": "art-hero"}, {"h": "Advocacy Through Cultural Expression"}, {"p": "Radio Flouka's mission extends beyond music. It actively engages with the political dimensions that shape the MENA community's experiences. \"It's crucial to raise awareness about issues like the Palestinian struggle,\" Haroun asserts. \"We push for the emancipation of any oppressed people,\" he explains, underlining the station's broader societal goals. \"We are all witnessing the demonization of Palestinian people and the criminalization of those who support them,\" he continues. \"It's about supporting the right of people to live freely and not be oppressed. From the beginning, I felt the responsibility to talk about the Palestinian struggle,\" Haroun emphasizes. Featuring Palestinian DJs, sharing their stories, fundraisers, and consistent calls for a ceasefire are but some of the ways Radio Flouka fulfills this mission."}, {"h": "The Reality of Community Radio"}, {"img": "art-a2"}, {"p": "But despite all good intentions, we consistently learn that running a community radio station is fraught with logistical and financial challenges. Haroun candidly discusses, \"Lack of funding is a significant challenge.\" Currently, Radio Flouka operates on a donation-based model, supplemented with merchandise and external events. This has also resulted in the station being dependent on volunteers. \"We rely on volunteers to help with various tasks, from programming to event coordination,\" he explains. \"Sometimes it can be counterproductive because managing volunteers requires time and effort,\" Haroun admits, \"but their contribution is invaluable,\" he admits, stressing the precarious balancing act required to maintain the station's momentum. \n\nHaroun envisions a structured growth strategy for Radio Flouka, ensuring the station's sustainability and enhancing its impact. A vital element of this strategy involves leveraging community funding through alternative models. \"We are thinking of initiating a Patreon model,\" Haroun reveals. \"Patreon allows us to build a community of supporters who are invested in our mission,\" Haroun explains. Through Patreon, supporters can contribute financially to the station in exchange for exclusive content, early access to shows, and other perks."}, {"q": "Why not create a platform that could be a voice for all these people from different countries?", "by": "Haroun Ben Hmida"}, {"p": "Under Haroun's guidance, Radio Flouka redefines the scope of radio, delivering messages of unity, diversity, resistance, and the profound impact of media in connecting disparate communities and fostering mutual understanding. \"We believe that everyone needs to be free to live and be identified as they want,\" Haroun states, capturing the spirit that propels Radio Flouka forward."}];
+const GEN=["Acid", "Acoustic", "Afro", "Afrobeat", "Alternative", "Amapiano", "Ambient", "Ambient Jazz", "Ambient techno", "Balearic", "Bass", "Beat", "Beats", "Blues", "Boogie", "Brazilian", "Breakbeat", "Breaks", "Choral", "Classical", "Contemporary Jazz", "Country", "Cumbia", "Dance", "Dancehall", "Deep House", "Detroit Techno", "Disco", "Doom", "Downtempo", "Drone", "Drum & Bass", "Drumfunk", "Dub", "Dub Techno", "Dubstep", "Electro", "Electronic", "Electronica", "Emo", "Experimental", "Folk", "Footwork", "Free Jazz", "Funk", "Garage", "Gospel", "Grime", "Hardcore", "Hip Hop", "House", "IDM", "Indie", "Industrial", "Italo Disco", "Jazz", "Jungle", "Latin", "Leftfield", "Library", "Lo-fi", "Lovers Rock", "Metal", "Minimal", "New Wave", "Noise", "Pop", "Post Punk", "Post Rock", "Psychedelic", "Punk", "R&B", "Rap", "Rave", "Reggae", "Reggaeton", "Rock", "Roots", "Shoegaze", "Ska", "Soul", "Soundscape", "Spiritual Jazz", "Spoken Word", "Synthwave", "Tech House", "Techno", "Trance", "Trap", "Trip hop", "UK Garage", "UK Jazz", "World"];
+const GHOME=['Dub','Ambient','House','Drum & Bass','Jazz','Hip Hop','Techno','Dubstep','Experimental','Reggae'];
+const GIMG=['dj-red','dj-headphones','crowd','dj-pioneer','portrait','courtyard','dj-cap'];
+const gtile=(g,i,big,v)=>{v=v||S.wb.genre;const n=GEN.indexOf(g);const shows=3+((n*7)%19);const live=false;const lab=`<small>${live?'<i></i>Live today':shows+' shows'}</small>`;const im=`<img src="${img(GIMG[n%GIMG.length])}" alt="">`;
+ const inner=v==='type'?`${lab}<b>${esc(g)}</b>`:v==='disc'?`<span class="dw">${im}</span><b>${esc(g)}</b>`:`${im}${lab}<b>${esc(g)}</b>`;
+ return `<button class="gchip v-${v} ${big?'big':''} ${live?'live':''}" style="--tint:${GCOL[n%GCOL.length]}cc" data-a="genre" data-g="${esc(g)}"${v==='disc'&&live?` aria-label="${esc(g)}, live today"`:''}>${inner}</button>`};
+const GCOL=['#5b2bb0','#1f6f5c','#a23b2a','#2a4fa2','#8a2d73','#6b5a1e','#244c5e','#7a3b9e'];
+const LJ=2;const LIVE={show:slug(WEEK[0][LJ][2]),title:'Black Rhino x Radio alHara w/ Admina (R)',time:WEEK[0][LJ][0]+' - '+WEEK[0][LJ][1],img:R('show:black-rhino-x-radio-alhara','courtyard')};
+const slotName=([a,b,t,h,g])=>t+(h&&h!=='Black Rhino Radio'?' w/ '+h:'')+(g?(h&&h!=='Black Rhino Radio'?' & ':' w/ ')+g:'');
+const NEXT=[{k:'Next',title:slotName(WEEK[0][3]),time:WEEK[0][3][0]+' - '+WEEK[0][3][1],img:R('show:din-eter','dj-pioneer')},{k:'Up next',title:slotName(WEEK[0][4]),time:WEEK[0][4][0]+' - '+WEEK[0][4][1],img:R('show:balearic-japan','dj-headphones')}];
+[['black-rhino-x-radio-alhara','show:black-rhino-x-radio-alhara'],['din-eter','show:din-eter'],['balearic-japan','show:balearic-japan']].forEach(([id,k])=>{const x=SHX[id];if(x&&IMAP[k]){x.img=IMAP[k];x.real=1}});
+Object.entries(SHOWX).forEach(([id,d])=>{const x=SHX[id];if(x&&d&&x.desc.startsWith('Show description'))x.desc=d});
+const T0=0;const DAYS=WEEK.map((_,i)=>new Date(2026,10,28+i));
+const dlab=i=>i===T0?'Today':i===T0+1?'Tomorrow':fmt(DAYS[i],{weekday:'short'});
+const fmt=(d,o)=>d.toLocaleDateString('en-GB',o);
+
+/* state */
+const S={mode:'dark',tab:'home',ev:2,res:true,wb:{genre:'photo',search:'a',sched:'a',radio:'a',explore:'a'},rg:null,rtype:'All',rsort:'az',smode:'programs',wbc:'genre',sscope:'All',gf:null,saved:new Set(['r0']),sep:new Set(['e11','e2']),atab:'All',vmode:'video',recent:['Low Freq','dub techno','jazzunit'],
+ stack:{home:[{v:'home'}],radio:[{v:'radio',sub:'Latest'}],search:[{v:'search'}],explore:[{v:'explore',sub:'Video'}],account:[{v:'account'}]},
+ p:{kind:'live',id:null,playing:false,pos:0},bm:new Set(['0-6','1-5']),fav:new Set(['jazzunit','dim-light']),snip:{start:12,len:15},gq:''};
+const cur=()=>{const s=S.stack[S.tab];return s[s.length-1]};
+const $=id=>document.getElementById(id);
+const view=$('view'),phone=$('phone');
+const ep=id=>EPS.concat(VIDEOS).find(e=>e.id===id);const show=id=>SHOWS.find(s=>s.id===id);
+const t2=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?String(h).padStart(2,'0')+':':'00:')+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0')};
+const pkey=()=>S.p.kind==='live'?'live':S.p.id;
+const isOn=k=>pkey()===k&&S.p.playing;
+const pbtn=(k,cls='bigbtn',on='stop')=>`<button class="${cls}" data-a="play" data-k="${k}" aria-label="Play">${ic(isOn(k)?on:'play')}</button>`;
+
+/* views */
+const V={};
+V.home=()=>{
+ const evs=EVENTS.slice(0,S.ev);
+ const slides=[`<div class="slide"><img src="${img(LIVE.img)}" alt=""><div><span class="pill"><i class="dot"></i>LIVE NOW</span><h2>${esc(LIVE.title)}</h2><small style="font-weight:700;font-size:12px">${LIVE.time}</small></div><div class="row">${pbtn('live')}</div></div>`]
+  .concat(NEXT.map((n,i)=>`<div class="slide"><img src="${img(n.img)}" alt=""><div><span class="pill">${n.k.toUpperCase()}</span><h2>${esc(n.title)}</h2><small style="font-weight:700;font-size:12px">${n.time}</small></div><div class="row"><span style="height:52px"></span></div></div>`));
+ return `<div class="livebar-anchor"><div class="livebar" id="livebar">${pbtn('live','ib')}<div class="t"><b><span class="pill" style="margin-right:6px"><i class="dot"></i>LIVE</span>${esc(LIVE.title)}</b><small>${LIVE.time}</small></div><button class="ib" data-a="go" data-to="schedule" aria-label="Schedule">${ic('clock')}</button></div></div>
+ <div class="herowrap"><div class="hero" id="hero" tabindex="0" aria-label="Live and up next">${slides.join('')}</div><div class="dots" id="dots">${slides.map((_,i)=>`<button data-a="slide" data-i="${i}" aria-label="Slide ${i+1} of ${slides.length}" aria-current="${i===(S.slide||0)}"><i></i></button>`).join('')}</div></div>
+ <button class="schedbtn" data-a="go" data-to="schedule">${ic('clock')}Schedule</button>
+ <div class="sec"><div class="sh"><h3>Browse by genre</h3><button data-a="tab" data-to="search">All genres</button></div>
+  <div class="chips">${GHOME.map((g,i)=>gtile(g,i)).join('')}</div></div>
+ <div class="sec"><div class="sh"><h3>Black Rhino Picks</h3><button data-a="radio">See all</button></div>
+  <div class="rail">${PICKS.map(id=>{const e=ep(id);return `<button class="card" data-a="ep" data-id="${e.id}"><div class="im"><img src="${img(e.img)}" alt=""><span class="ov">${esc(e.title)}</span></div><div class="meta"><small>${e.date} · ${esc(show(e.show).title)}</small></div></button>`}).join('')}</div></div>
+ ${evs.length>=2?`<div class="sec"><div class="sh"><h3>Events</h3><button data-a="explore" data-sub="Events">See all</button></div>
+  <div class="rail">${evs.map(e=>`<button class="ecard" data-a="explore" data-sub="Events"><div class="im"><img src="${img(e.img)}" alt=""></div><div class="meta"><small class="date">${e.d} · ${esc(e.v)}</small><b>${esc(e.t)}</b></div></button>`).join('')}</div></div>`
+  :`<div class="sec"><p class="ecount">Events rail hidden: ${evs.length} event${evs.length===1?'':'s'} picked, needs at least 2.</p></div>`}
+ <div class="sec"><div class="sh"><h3>Latest videos</h3><button data-a="explore" data-sub="Video">See all</button></div>
+  <div class="rail">${VIDEOS.map(v=>`<button class="vcard" data-a="video" data-id="${v.id}"><div class="im"><img src="${img(v.img)}" alt=""><span class="dur">${v.d}</span></div><div class="meta"><b>${esc(v.t)}</b></div></button>`).join('')}</div></div>
+ <div class="sec"><div class="sh"><h3>Latest episodes</h3><button data-a="radio">See all</button></div>
+  <div class="rail">${EPS.slice(0,5).map(e=>`<button class="card" style="width:160px" data-a="ep" data-id="${e.id}"><div class="im" style="width:160px;height:160px"><img src="${img(e.img)}" alt=""></div><div class="meta"><small>${e.date}</small><b>${esc(e.title)}</b></div></button>`).join('')}</div></div>
+ <div style="height:28px"></div>`;
+};
+const epList=list=>`<div class="list" style="gap:10px">${list.map(e=>`<button class="ep" data-a="ep" data-id="${e.id}"><div class="im"><img src="${img(e.img)}" alt=""></div><div class="meta"><small style="display:flex;justify-content:space-between"><span>Episode</span><span>${e.date}</span></small><b>${esc(e.title)}</b><div class="tags">${e.genres.map(g=>`<span class="tag">${esc(g)}</span>`).join('')}</div></div></button>`).join('')}</div>`;
+const COLL=[['Rain',49],['Two Wrongs',41],['A walk through the city',66],['Music for rainbows',21],['Sound System',74]].map(([t,n])=>[t,n,R('col:'+t,'courtyard'),COLX[t]||'']);
+const STYPE={'black-rhino-x-radio-alhara':'Series','swagboywozzy':'Specials','vanta':'Specials'};
+const stype=x=>STYPE[x.id]||'Shows';
+const scard=x=>`<div class="ep" style="position:relative"><button data-a="show" data-id="${x.id}" style="display:flex;flex-direction:column;text-align:left;width:100%"><div class="im" style="width:100%"><img src="${img(x.img)}" alt=""></div><div class="meta"><small style="display:flex;justify-content:space-between"><span>${stype(x).replace(/s$/,'')}</span><span>${esc(x.sched)}</span></small><b>${esc(x.title)}</b><small style="text-transform:none">w/ ${esc(x.host)}</small><div class="tags">${x.genres.slice(0,3).map(g=>`<span class="tag">${esc(g)}</span>`).join('')}</div></div></button><button class="ib" style="position:absolute;right:8px;top:140px;background:rgba(11,11,11,.45);color:${S.fav.has(x.id)?'#9747ff':'#e2e2e2'}" data-a="fav" data-k="${x.id}" aria-label="Follow ${esc(x.title)}">${ic('heart')}</button></div>`;
+const collGrid=()=>`<div class="rgrid" style="padding-bottom:20px">${COLL.map(([t,n,im,dsc])=>`<button class="rcard" data-a="toast" data-msg="${esc(dsc||'Collection: '+t)}"><img src="${img(im)}" alt="" style="aspect-ratio:1"><b>${esc(t)}</b><small style="font-size:11px;color:var(--mute)">${n} episodes</small></button>`).join('')}</div>`;
+const dlabel=d=>{const [a,b,c]=d.split('.');return fmt(new Date(+c,b-1,+a),{weekday:'short',day:'numeric',month:'short'})};
+const erow=e=>`<div class="slot" style="margin:0 10px 0 12px"><button class="slotb" data-a="ep" data-id="${e.id}"><img src="${img(e.img)}" alt=""><div class="t"><b style="font-size:15px">${esc(e.title)}</b><div class="tags">${e.genres.slice(0,3).map(g=>`<span class="tag">${esc(g)}</span>`).join('')}</div></div></button><button class="rplay" data-a="play" data-k="${e.id}" aria-label="Play ${esc(e.title)}">${ic(isOn(e.id)?'pause':'play')}</button></div>`;
+const CONT=[['e12',.42],['e5',.7]];
+const radioA=c=>`<div class="top"><div class="seg" role="tablist">${['Latest','Shows','Specials','Series','Collections'].map(x=>`<button role="tab" aria-selected="${c.sub===x}" data-a="sub" data-sub="${x}">${x}</button>`).join('')}</div></div>
+ ${c.sub==='Latest'?epList(EPS):c.sub==='Collections'?collGrid():`<div class="list" style="gap:10px">${SHOWS.filter(x=>stype(x)===c.sub).slice(0,12).map(scard).join('')||'<div class="empty">Nothing here yet.</div>'}</div>`}`;
+const radioB=c=>{
+ const sub=['Latest','Shows','Collections'].includes(c.sub)?c.sub:'Shows';let body='';
+ if(sub==='Latest'){
+  const cnt={};EPS.forEach(e=>e.genres.forEach(g=>cnt[g]=(cnt[g]||0)+1));const top=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).slice(0,8);
+  const list=EPS.filter(e=>!S.rg||e.genres.includes(S.rg));let last='';
+  body=`<div class="chips" style="padding-bottom:10px">${['All'].concat(top).map(g=>`<button class="chip ${(S.rg||'All')===g?'on':''}" data-a="rg" data-g="${esc(g)}">${esc(g)}</button>`).join('')}</div>
+  ${S.rg?'':`<div class="sh" style="padding-top:8px"><h3>Continue listening</h3></div><div class="rail">${CONT.map(([id,f])=>{const e=ep(id);return `<button class="card" style="width:200px" data-a="resume" data-id="${id}" data-f="${f}"><div class="im" style="width:200px;height:112px"><img src="${img(e.img)}" alt=""><i style="position:absolute;left:0;bottom:0;height:4px;width:${f*100}%;background:var(--acc)"></i></div><div class="meta"><b>${esc(e.title)}</b><small style="text-transform:none">${Math.round(e.dur*(1-f)/60)} min left</small></div></button>`}).join('')}</div>`}
+  ${list.map(e=>{const h=e.date!==last?`<div class="dayh">${dlabel(e.date)}</div>`:'';last=e.date;return h+erow(e)}).join('')||'<div class="empty">No episodes in this genre yet.</div>'}`;
+ }
+ if(sub==='Shows'){
+  const ty=S.rtype,all=SHOWS.filter(x=>ty==='All'||stype(x)===ty),fol=all.filter(x=>S.fav.has(x.id));
+  const rest=all.filter(x=>!S.fav.has(x.id)).sort(S.rsort==='az'?(a,b)=>a.title.localeCompare(b.title):()=>0).slice(0,24);
+  const row=(x,dot)=>`<div class="slot" style="margin:0 10px 0 12px"><button class="slotb" data-a="show" data-id="${x.id}"><img src="${img(x.img)}" alt=""><div class="t"><b style="font-size:15px">${dot?'<i class="evd" style="display:inline-block;margin:0 6px 2px 0"></i>':''}${esc(x.title)}</b><small style="text-transform:none">w/ ${esc(x.host)}${dot?' · new episode':''}</small></div></button><button class="ib" style="color:${S.fav.has(x.id)?'var(--acc)':''}" data-a="fav" data-k="${x.id}" aria-label="Follow ${esc(x.title)}">${ic('heart',S.fav.has(x.id)?'fill':'')}</button></div>`;
+  body=`<div class="chips" style="padding-bottom:10px">${['All','Shows','Specials','Series'].map(t=>`<button class="chip ${ty===t?'on':''}" data-a="rtype" data-t="${t}">${t}</button>`).join('')}</div>
+  ${fol.length?`<div class="sh" style="padding-top:8px;padding-bottom:4px"><h3>Following</h3><span class="n">${fol.length}</span></div>${fol.map((x,i)=>row(x,i===0)).join('')}`:''}
+  <div class="sh" style="padding-top:18px;padding-bottom:4px"><h3>All ${ty==='All'?'shows':ty.toLowerCase()}</h3><button data-a="rsort">${S.rsort==='az'?'A–Z':'Recently aired'}</button></div>${rest.map(x=>row(x)).join('')||'<div class="empty">Nothing here yet.</div>'}`;
+ }
+ if(sub==='Collections')body=`<div class="sh" style="padding-top:8px"><h3>Collections</h3></div>${collGrid()}`;
+ return `<div class="top"><div class="seg" role="tablist">${['Latest','Shows','Collections'].map(x=>`<button role="tab" aria-selected="${sub===x}" data-a="sub" data-sub="${x}">${x}</button>`).join('')}</div></div>${body}<div style="height:20px"></div>`;
+};
+V.radio=c=>S.wb.radio==='b'?radioB(c):radioA(c);
+const curV=()=>S.p.kind==='ep'&&ep(S.p.id).video?ep(S.p.id):null;
+const mcard=v=>`<button class="ep" data-a="video" data-id="${v.id}"><div class="im" style="height:236px"><img src="${img(v.img)}" alt="">${S.p.kind==='ep'&&S.p.id===v.id?`<span class="vbadge">${S.p.playing?'NOW PLAYING':'PAUSED'}</span>`:`<span class="bigbtn" style="position:absolute;left:8px;bottom:8px;color:#e2e2e2">${ic('play')}</span>`}<span class="dur">${v.d}</span></div><div class="meta"><small style="display:flex;justify-content:space-between"><span>Video</span><span>${v.date}</span></small><b>${esc(v.t)}</b><div class="tags">${v.genres.map(g=>`<span class="tag">${esc(g)}</span>`).join('')}</div></div></button>`;
+const vdock=()=>{const v=curV();return v?`<div class="vdock"><div class="vscreen"><img src="${img(v.img)}" alt="">${pbtn(v.id,'bigbtn','pause')}<button class="ib vx" data-a="vclose" aria-label="Close video">${ic('x')}</button><button class="ib vfs" data-a="player" aria-label="Open full player">${ic('up')}</button></div><div class="vmeta"><b>${esc(v.t)}</b><small>Video · ${v.date} · ${v.d}</small></div></div>`:''};
+const evCard=e=>`<div class="ep"><div class="im" style="height:${String(e.img).startsWith('real/')?420:200}px"><img src="${img(e.img)}" alt=""></div><div class="meta"><small class="date">${e.d}</small><b>${esc(e.t)}</b><small style="text-transform:none;display:flex;gap:4px;align-items:center">${ic('pin').replace('class="ic','style="width:14px;height:14px" class="ic')}${esc(e.v)}</small>${EVX[e.t]?`<p style="margin:6px 0 0;font-size:13px;line-height:1.4;color:var(--mute)">${esc(EVX[e.t])}</p>`:''}</div></div>`;
+const exRoot=()=>({a:{v:'explore',sub:'Video'},b:{v:'explore',sub:'All'},c:{v:'explore',sub:'Hub'},d:{v:'explore',sub:'Feed',ft:'All'}})[S.wb.explore];
+const exGo=(sub,x)=>{const m=S.wb.explore;S.tab='explore';
+ if(m==='c')S.stack.explore=sub==='Schedule'?[exRoot(),{v:'schedule'}]:[exRoot(),{v:'explore',sub,drill:1,...x}];
+ else if(m==='d')S.stack.explore=sub==='Schedule'?[exRoot(),{v:'schedule'}]:[{v:'explore',sub:'Feed',ft:sub}];
+ else S.stack.explore=[{v:'explore',sub,...x}];
+ S.lastDay=null;render()};
+const exSh=(t,sub,n)=>`<div class="sh" style="padding-top:20px"><h3>${t}</h3><button data-a="exsee" data-sub="${sub}">${n||'See all'}</button></div>`;
+const rcS=x=>`<button class="rcard" style="width:230px" data-a="article" data-id="${x.id}"><img src="${img(x.img)}" alt="" style="aspect-ratio:233/164"><small style="font-size:10px;color:var(--mute);text-transform:uppercase;font-weight:500">${x.tag} · ${x.date}</small><b>${esc(x.t)}</b></button>`;
+const exOnAir=()=>`<div class="list" style="gap:6px;padding-top:6px"><div class="li">${pbtn('live','ib')}<div class="t"><small><span class="pill"><i class="dot"></i>ON AIR</span> · ${LIVE.time}</small><b>${esc(LIVE.title)}</b></div></div>${NEXT.map(n=>`<button class="li" data-a="exsee" data-sub="Schedule" style="min-height:52px;padding-left:14px"><div class="t"><small>${n.k} · ${n.time}</small><b>${esc(n.title)}</b></div></button>`).join('')}</div>`;
+const exRails=()=>`${exSh('Upcoming events','Events')}<div class="rail">${EVENTS.map(e=>`<button class="ecard" data-a="exsee" data-sub="Events"><div class="im"><img src="${img(e.img)}" alt=""></div><div class="meta"><small class="date">${e.d} · ${esc(e.v)}</small><b>${esc(e.t)}</b></div></button>`).join('')}</div>
+ ${exSh('Latest videos','Video')}<div class="rail">${VIDEOS.slice(0,5).map(v=>`<button class="vcard" data-a="video" data-id="${v.id}"><div class="im"><img src="${img(v.img)}" alt=""><span class="dur">${v.d}</span></div><div class="meta"><b>${esc(v.t)}</b></div></button>`).join('')}</div>
+ ${exSh('Read','Read')}<div class="rail">${READ.slice(0,5).map(rcS).join('')}</div>`;
+const exBody=c=>{
+ const sub=c.sub;let body='';
+ if(sub==='Video')body=`${`<div class="herowrap"><div class="hero" id="vhero" tabindex="0" aria-label="Featured videos">${VIDEOS.slice(0,3).map(v=>`<div class="slide" style="height:262px"><img src="${img(v.img)}" alt=""><div><span class="pill">FEATURED VIDEO</span><h2>${esc(v.t)}</h2></div><div class="row">${S.p.kind==='ep'&&S.p.id===v.id?`<button class="pill" style="background:rgba(11,11,11,.6);padding:8px 10px;border-radius:6px;min-height:36px" data-a="player">${S.p.playing?'NOW PLAYING':'PAUSED'}</button>`:`<button class="bigbtn" data-a="video" data-id="${v.id}" aria-label="Play ${esc(v.t)}">${ic('play')}</button>`}</div></div>`).join('')}</div><div class="dots" id="vdots">${[0,1,2].map(i=>`<button data-a="slide" data-h="vhero" data-i="${i}" aria-label="Slide ${i+1} of 3" aria-current="${i===(S.vslide||0)}"><i></i></button>`).join('')}</div></div>`}<div class="sh" style="padding-top:18px"><h3>More videos</h3></div><div class="list" style="gap:8px">${VIDEOS.slice(3).map(mcard).join('')}</div>`;
+ if(sub==='Events')body=`<div class="list" style="gap:12px;padding-top:4px">${EVENTS.map(evCard).join('')}</div><div class="sh" style="padding-top:18px"><h3>Past events</h3></div><div class="list">${PASTEV.map(([t,d,v])=>`<div class="li" style="min-height:56px;padding-left:14px"><div class="t"><small>${d} · ${esc(v)}</small><b style="white-space:normal">${esc(t)}</b></div></div>`).join('')}</div>`;
+ if(sub==='Read'){const tg=c.tag||'All';const rs=READ.filter(r=>tg==='All'||r.tag===tg);
+  const rc=(a,cls,h)=>`<button class="rcard ${cls}" data-a="article" data-id="${a.id}"><img src="${img(a.img)}" alt="" style="aspect-ratio:${h}"><small style="display:flex;justify-content:space-between;font-size:10px;color:var(--mute);text-transform:uppercase;font-weight:500"><span>${a.tag}</span><span>${a.date}</span></small><b>${esc(a.t)}</b></button>`;
+  body=`<div class="chips" style="padding-top:6px;padding-bottom:12px">${['All','Cover story','Photos','Feature'].map(t=>`<button class="chip ${t===tg?'on':''}" data-a="rtag" data-t="${t}">${t}</button>`).join('')}</div>
+  ${rs.length?`<div style="padding:0 10px 10px">${rc(rs[0],'big','1')}</div><div class="rgrid">${rs.slice(1,5).map((a,i)=>rc(a,'',i%3===0?'16/9':'1')).join('')}</div>${rs[5]?`<div style="padding:10px">${rc(rs[5],'big','16/9')}</div>`:''}`:`<div class="empty">No articles with this tag yet.</div>`}`}
+ if(sub==='Schedule')body=schedule();
+ if(sub==='All')body=`<div class="sh" style="padding-top:8px;padding-bottom:6px"><h3>Today on Black Rhino</h3><button data-a="exsee" data-sub="Schedule">Full schedule</button></div>${exOnAir()}${exRails()}`;
+ if(sub==='Hub'){const tl=(k,l,m,im)=>`<button class="xtile" data-a="exsee" data-sub="${k}"><img src="${img(im)}" alt=""><span><b>${l}</b><small>${m}</small></span></button>`;
+  body=`<div class="back" style="padding-left:16px;font-size:22px"><span>Explore</span></div><div class="xgrid">${tl('Video','Video',VIDEOS.length+' sessions',VIDEOS[0].img)}${tl('Events','Events',EVENTS.length+' upcoming',EVENTS[0].img)}${tl('Read','Read',READ.length+' stories',READ[0].img)}${tl('Schedule','Schedule','On air: '+esc(LIVE.title),LIVE.img)}</div>
+  <div class="sh" style="padding-top:22px"><h3>New this week</h3></div><div class="list" style="gap:6px">${[['Event',EVENTS[0].t,EVENTS[0].d+' · '+EVENTS[0].v,EVENTS[0].img,'data-a="exsee" data-sub="Events"'],['Video',VIDEOS[0].t,VIDEOS[0].date+' · '+VIDEOS[0].d,VIDEOS[0].img,`data-a="video" data-id="${VIDEOS[0].id}"`],['Read',READ[0].t,READ[0].tag+' · '+READ[0].date,READ[0].img,`data-a="article" data-id="${READ[0].id}"`],['Video',VIDEOS[1].t,VIDEOS[1].date+' · '+VIDEOS[1].d,VIDEOS[1].img,`data-a="video" data-id="${VIDEOS[1].id}"`],['Read',READ[1].t,READ[1].tag+' · '+READ[1].date,READ[1].img,`data-a="article" data-id="${READ[1].id}"`]].map(([k,t,m,im,at])=>`<button class="li" ${at}><img src="${img(im)}" alt=""><div class="t"><small><span style="color:var(--acc);font-weight:700">${k}</span> · ${esc(m)}</small><b style="white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden">${esc(t)}</b></div></button>`).join('')}</div>`}
+ if(sub==='Feed'){const ft=c.ft||'All';const lab=(k,h)=>`<div class="xlab">${k}</div>${h}`;
+  const rcB=a=>`<div style="padding:0 0px">${`<button class="rcard big" data-a="article" data-id="${a.id}"><img src="${img(a.img)}" alt="" style="aspect-ratio:16/9"><small style="display:flex;justify-content:space-between;font-size:10px;color:var(--mute);text-transform:uppercase;font-weight:500"><span>${a.tag}</span><span>${a.date}</span></small><b>${esc(a.t)}</b></button>`}</div>`;
+  const E=EVENTS.map(e=>['Events',evCard(e)]),Vd=VIDEOS.map(v=>['Video',mcard(v)]),Rd=READ.map(a=>['Read',rcB(a)]);
+  let items=[];if(ft==='All'){const n=Math.max(Vd.length,Rd.length);for(let k=0;k<n;k++){if(E[k])items.push(E[k]);if(Vd[k])items.push(Vd[k]);if(Rd[k])items.push(Rd[k])}}else items=({Events:E,Video:Vd,Read:Rd})[ft];
+  body=`<button class="xair" data-a="exsee" data-sub="Schedule"><span class="pill"><i class="dot"></i>ON AIR</span><b>${esc(LIVE.title)}</b><small>Schedule ›</small></button><div class="list ${ft==='All'?'xmix':''}" style="gap:10px">${items.map(([k,h])=>ft==='All'?lab(k==='Events'?'Event':k,h):h).join('')}</div>${ft==='Events'?`<div class="sh" style="padding-top:18px"><h3>Past events</h3></div><div class="list">${PASTEV.map(([t,d,v])=>`<div class="li" style="min-height:56px;padding-left:14px"><div class="t"><small>${d} · ${esc(v)}</small><b style="white-space:normal">${esc(t)}</b></div></div>`).join('')}</div>`:''}`}
+ return body};
+V.explore=c=>{
+ const m=S.wb.explore,sub=c.sub,body=exBody(c);
+ const seg=l=>`<div class="seg" role="tablist">${l.map(x=>`<button role="tab" aria-selected="${sub===x}" data-a="sub" data-sub="${x}">${x}</button>`).join('')}</div>`;
+ if(c.drill)return `<div class="top"><div class="back"><button class="ib" data-a="back" aria-label="Back">${ic('left')}</button><span>${sub}</span></div></div>${body}`;
+ if(sub==='Hub')return body;
+ if(sub==='Feed')return `<div class="top"><div class="chips" style="padding-top:8px;padding-bottom:10px">${['All','Video','Events','Read'].map(t=>`<button class="chip ${t===(c.ft||'All')?'on':''}" data-a="xft" data-t="${t}">${t}</button>`).join('')}</div></div>${body}`;
+ return `<div class="top">${seg(m==='b'?['All','Video','Events','Read','Schedule']:['Video','Events','Read','Schedule'])}${sub==='Schedule'?dayTabs():''}</div>${body}`;
+};
+const SEV=[{di:T0+1,time:'22:00 - 04:00',t:'Black Rhino Residency: IZCO & Camille Munn',v:'Control Club',img:'crowd'},{di:T0+4,time:'20:00 - 02:00',t:'ALT Jazz: Ill Considered',v:'Control Club',img:'portrait'}];
+const evOn=i=>S.wb.sched!=='a'?SEV.filter(e=>e.di===i):[];
+const evMode=()=>S.wb.sched==='c'&&S.smode==='events';
+const dayTabs=()=>`<div class="days" id="days">${DAYS.map((d,i)=>{const n=evOn(i).length;return `<button class="day ${evMode()&&!n?'off':''}" role="tab" aria-selected="${i===T0}" data-a="day" data-i="${i}" ${n?`aria-label="${dlab(i)} ${d.getDate()}, event"`:''}><span>${dlab(i)}</span><b>${d.getDate()}</b>${S.wb.sched==='a'?'':`<i class="evd" ${n?'':'style="visibility:hidden"'}></i>`}</button>`}).join('')}</div>${S.wb.sched==='c'?`<div class="chips" style="padding:0 10px 10px">${[['programs','Programs'],['events','Events '+SEV.length]].map(([m,l])=>`<button class="chip ${S.smode===m?'on':''}" data-a="smode" data-m="${m}">${l}</button>`).join('')}</div>`:''}`;
+const evrow=e=>`<button class="evrow" data-a="explore" data-sub="Events"><img src="${img(e.img)}" alt=""><div class="t"><span class="evtag">EVENT</span><span class="tm">${e.time.split(' - ')[0]} <span>${e.time.split(' - ')[1]}</span></span><b>${esc(e.t)}</b><small style="text-transform:none;display:flex;gap:4px;align-items:center">${ic('pin').replace('class="ic','style="width:14px;height:14px" class="ic')}${esc(e.v)}</small></div>${ic('right')}</button>`;
+const dayHead=(d,i)=>`${i===T0?'Today / ':''}${fmt(d,{weekday:'long',day:'numeric',month:'short'})}`;
+const schedule=()=>evMode()?`<div class="tz">Black Rhino events in the next ${DAYS.length-T0} days</div>${DAYS.map((d,i)=>evOn(i).length?`<div class="dayh" id="dh${i}">${dayHead(d,i)}</div><div class="list" style="gap:12px">${evOn(i).map(e=>`<button class="ep" data-a="explore" data-sub="Events"><div class="im" style="height:${String(e.img).startsWith('real/')?420:200}px"><img src="${img(e.img)}" alt=""></div><div class="meta"><small class="date">${e.time}</small><b>${esc(e.t)}</b><small style="text-transform:none">${esc(e.v)}</small></div></button>`).join('')}</div>`:'').join('')}<div style="height:200px"></div>`
+ :`<div class="tz">Displayed in your timezone: Europe/Bucharest</div>${DAYS.map((d,i)=>`<div class="dayh" id="dh${i}">${dayHead(d,i)}${S.wb.sched==='c'&&evOn(i).length?`<button class="evlink" data-a="smode" data-m="events">${evOn(i).length} event · ${esc(evOn(i)[0].t)} ›</button>`:''}</div>${WEEK[i].map((row,j)=>{const k=i+'-'+j;const live=i===T0&&j===LJ;const past=i===T0&&j<LJ;const sw=show(slug(row[2]));const nm=slotName(row);const a=row[0],b=row[1];
+ return `<div class="slot" ${past?'style="opacity:.6"':''}><button class="slotb" data-a="show" data-id="${sw.id}" aria-label="${esc(nm)}, open show"><img src="${img(sw.img)}" alt=""><div class="t">${live?'<span class="onair"><i></i>ON AIR</span>':''}<span class="tm">${a} <span>${b}</span>${row[5]&&!live?' <span class="rp">Replay</span>':''}</span><b>${esc(nm)}</b></div></button>${live?`<button class="rplay" data-a="play" data-k="live" aria-label="Play">${ic(isOn('live')?'stop':'play')}</button>`:past?'':`<button class="ib bm" aria-label="Remind me" aria-pressed="${S.bm.has(k)}" data-a="bm" data-k="${k}">${ic('bm')}</button>`}</div>`}).join('')}${S.wb.sched==='b'?evOn(i).map(evrow).join(''):''}`).join('')}<div style="height:200px"></div>`;
+V.schedule=()=>`<div class="top"><div class="back"><button class="ib" data-a="back" aria-label="Back">${ic('left')}</button><span>Schedule</span></div>${dayTabs()}</div>${schedule()}`;
+const searchA=()=>{
+ const q=S.gq.trim().toLowerCase(),act=q||S.gf;
+ const res=act?EPS.filter((e,i)=>inG(e,i)&&(e.title+' '+e.genres.join(' ')+' '+show(e.show).title).toLowerCase().includes(q)):[];
+ return `<div class="top" style="padding-bottom:6px">${sfield()}</div>
+ ${act?(res.length?`${S.gf?`<div class="sh" style="padding-top:10px"><h3>Episodes in ${esc(S.gf)}</h3><span class="n">${res.length}</span></div>`:''}${epList(res)}`:nores()):`<div class="sh" style="padding-top:12px"><h3>Genres</h3><button data-a="shuffle">Shuffle</button></div><div class="ggrid ${S.wb.genre==='disc'?'g3':''}">${S.gorder.map((g,i)=>gtile(g,i,true)).join('')}</div>`}`;
+};
+const KNOWN=new Set(SHOWS.concat(EPS).flatMap(x=>x.genres));
+const inG=(x,i)=>!S.gf||x.genres.includes(S.gf)||(!KNOWN.has(S.gf)&&(GEN.indexOf(S.gf)+i)%2===0);
+const nores=()=>`<div class="empty">Nothing for “${esc(S.gq)}”${S.gf?' in '+esc(S.gf):''}.</div>`;
+const HOSTS=[...new Map([...SHOWS].reverse().map(x=>[x.host,x])).values()].reverse();
+const hl=(t,q)=>{const i=q?t.toLowerCase().indexOf(q):-1;return i<0?esc(t):esc(t.slice(0,i))+'<mark>'+esc(t.slice(i,i+q.length))+'</mark>'+esc(t.slice(i+q.length))};
+const find=q=>({Shows:SHOWS.filter((x,i)=>inG(x,i)&&(x.title+' '+x.host+' '+x.genres.join(' ')).toLowerCase().includes(q)),Residents:HOSTS.filter((x,i)=>inG(x,i)&&x.host.toLowerCase().includes(q)),Episodes:EPS.filter((e,i)=>inG(e,i)&&(e.title+' '+e.genres.join(' ')).toLowerCase().includes(q)),Genres:S.gf?[]:GEN.filter(g=>g.toLowerCase().includes(q))});
+const srow=(type,x,q)=>type==='Genres'?`<button class="li sr" data-a="genre" data-g="${esc(x)}"><span class="gi">${ic('radio')}</span><div class="t"><small>Genre</small><b>${hl(x,q)}</b></div>${ic('right')}</button>`
+ :type==='Shows'?`<button class="li sr" data-a="show" data-id="${x.id}"><img src="${img(x.img)}" alt=""><div class="t"><small>Show</small><b>${hl(x.title,q)}</b><small style="text-transform:none">w/ ${esc(x.host)}</small></div>${ic('right')}</button>`
+ :type==='Residents'?`<button class="li sr" data-a="show" data-id="${x.id}"><img class="rd" src="${img(x.img)}" alt=""><div class="t"><small>Resident</small><b>${hl(x.host,q)}</b></div>${ic('right')}</button>`
+ :`<button class="li sr" data-a="ep" data-id="${x.id}"><img src="${img(x.img)}" alt=""><div class="t"><small>Episode · ${x.date}</small><b>${hl(x.title,q)}</b></div>${ic('right')}</button>`;
+const sfield=()=>`<label class="sfield">${ic('search')}${S.gf?`<button class="fchip" data-a="gclear" aria-label="Remove ${esc(S.gf)} filter">${esc(S.gf)}${ic('x')}</button>`:''}<input id="q" placeholder="${S.gf?'Search in '+esc(S.gf):'Shows, residents, genres'}" value="${esc(S.gq)}" aria-label="Search">${S.gq?`<button class="ib" data-a="sclear" aria-label="Clear search">${ic('x')}</button>`:''}</label>`;
+const recents=()=>S.recent.map(x=>`<button class="chip" data-a="sq" data-q="${esc(x)}">${esc(x)}</button>`).join('');
+const searchB=()=>{
+ const q=S.gq.trim().toLowerCase(),act=q||S.gf,f=act?find(q):{},keys=S.gf?['Shows','Residents','Episodes']:['Shows','Residents','Episodes','Genres'],tot=keys.reduce((n,k)=>n+(f[k]||[]).length,0);
+ const sc=S.sscope,show=keys.filter(k=>(sc==='All'||sc===k)&&f[k]&&f[k].length);
+ return `<div class="top" style="padding-bottom:8px">${sfield()}${act?`<div class="chips" style="padding:6px 10px 0">${['All'].concat(keys).map(k=>`<button class="chip ${sc===k?'on':''}" data-a="scope" data-s="${k}">${k} ${k==='All'?tot:f[k].length}</button>`).join('')}</div>`:''}</div>
+ ${act?(show.length?show.map(k=>`<div class="sh" style="padding-top:12px"><h3>${k}</h3><span class="n">${f[k].length}</span></div><div class="list" style="padding-bottom:4px">${f[k].map(x=>srow(k,x,q)).join('')}</div>`).join('')+'<div style="height:20px"></div>':nores())
+ :`<div class="sh" style="padding-top:10px"><h3>Recent searches</h3></div><div class="chips" style="padding-bottom:8px">${recents()}</div><div class="sh" style="padding-top:14px"><h3>Genres</h3><button data-a="shuffle">Shuffle</button></div><div class="ggrid ${S.wb.genre==='disc'?'g3':''}">${S.gorder.map((g,i)=>gtile(g,i,true)).join('')}</div>`}`;
+};
+const searchC=()=>{
+ const q=S.gq.trim().toLowerCase(),act=q||S.gf,f=act?find(q):{},flat=act?['Genres','Shows','Residents','Episodes'].flatMap(k=>f[k].map(x=>srow(k,x,q))):[];
+ return `<div class="top" style="padding-bottom:6px">${sfield()}</div>
+ ${act?(flat.length?`<div class="sh" style="padding-top:10px"><h3>${S.gf&&!q?'Everything in '+esc(S.gf):'Top results'}</h3><span class="n">${flat.length}</span></div><div class="list">${flat.join('')}</div>`:`${nores()}<div class="sh"><h3>Try a genre</h3></div><div class="cloud">${S.gorder.slice(0,8).map(g=>`<button class="chip" data-a="genre" data-g="${esc(g)}">${esc(g)}</button>`).join('')}</div>`)
+ :`<div class="sh" style="padding-top:10px"><h3>On air now</h3></div><div class="list" style="padding-bottom:6px"><div class="li"><img src="${img(LIVE.img)}" alt=""><div class="t"><small><span class="pill"><i class="dot"></i>LIVE · ${LIVE.time}</span></small><b>${esc(LIVE.title)}</b></div>${pbtn('live','ib')}</div></div>
+ <div class="sh" style="padding-top:12px"><h3>Recent</h3></div><div class="list" style="padding-bottom:6px">${S.recent.map(x=>`<button class="li" style="min-height:48px;padding-left:12px" data-a="sq" data-q="${esc(x)}">${ic('clock')}<div class="t"><b style="font-weight:500">${esc(x)}</b></div></button>`).join('')}</div>
+ <div class="sh" style="padding-top:12px"><h3>Trending shows</h3></div><div class="rail">${SHOWS.map(x=>`<button class="card" style="width:140px" data-a="show" data-id="${x.id}"><div class="im" style="width:140px;height:140px"><img src="${img(x.img)}" alt=""></div><div class="meta"><b>${esc(x.title)}</b><small style="text-transform:none">w/ ${esc(x.host)}</small></div></button>`).join('')}</div>
+ <div class="sh" style="padding-top:22px"><h3>Genres</h3><button data-a="shuffle">Shuffle</button></div><div class="cloud">${S.gorder.map(g=>`<button class="chip" data-a="genre" data-g="${esc(g)}">${esc(g)}</button>`).join('')}</div>`}`;
+};
+V.search=()=>({a:searchA,b:searchB,c:searchC})[S.wb.search]();
+V.article=c=>{
+ const a=READ.find(x=>x.id===c.id),saved=S.saved.has(a.id);
+ const blocks=a.full?ARTICLE:a.body?a.body.split('\n').filter(x=>x.trim().length>40).map((x,i)=>i===0?{lead:x}:{p:x}).slice(0,6).flatMap((b,i)=>i===1?[{img:a.img},b]:[b]).concat([{p:'Continues on the website; the app would load the full text.'}]):[{lead:a.ex||'Photo gallery from the night.'},{p:'The full article loads from the website’s Read section. This screen shows the template with the real title, date and opening lines.'},{img:a.img},{h:'Section heading'},{p:'Body text sits here at reading size, with images, pull quotes and sub-headings between paragraphs, as in the article template.'}];
+ const B=b=>b.lead?`<p class="lead">${esc(b.lead)}</p>`:b.img?`<img src="${img(b.img)}" alt="">`:b.img2?`<div class="two">${b.img2.map(x=>`<img src="${img(x)}" alt="" style="aspect-ratio:3/2;object-fit:cover">`).join('')}</div>`:b.h?`<h2>${esc(b.h)}</h2>`:b.q?`<blockquote class="aq">${esc(b.q)}<cite>${esc(b.by)}</cite></blockquote>`:b.p.split(/\n+/).map(x=>`<p>${esc(x)}</p>`).join('');
+ return `<div class="top"><div class="back"><button class="ib" data-a="back" aria-label="Back">${ic('left')}</button><span>Read</span></div></div>
+ <article class="artc"><h1>${esc(a.t)}</h1><img src="${img(a.img)}" alt="">
+ <div class="ameta"><div style="display:flex;flex-direction:column;gap:10px"><span class="tag" style="width:max-content">${a.tag}</span><div><small>Written by</small><b>${esc(a.by)}</b></div><div><small>Published on</small><b>${a.date}</b></div></div>
+ <div style="display:flex;flex-direction:column;gap:6px"><button class="ib" data-a="toast" data-msg="System share sheet" aria-label="Share">${ic('share')}</button><button class="ib bm" data-a="asave" data-id="${a.id}" aria-pressed="${saved}" aria-label="Save article">${ic('bm')}</button></div></div>
+ ${blocks.map(B).join('')}
+ <div><h2 style="font-size:19px;margin:8px 0 12px">Read more articles about</h2><div class="tags">${['Cover story','Photos','Feature'].map(t=>`<button class="chip" data-a="atag" data-t="${t}">${t}</button>`).join('')}</div></div></article>
+ <div class="sec"><div class="sh"><h3 style="font-size:22px">Explore other articles</h3></div><div class="rail">${READ.filter(x=>x.id!==a.id).slice(0,4).map(x=>`<button class="rcard" style="width:230px" data-a="article" data-id="${x.id}"><img src="${img(x.img)}" alt="" style="aspect-ratio:233/164"><small style="font-size:10px;color:var(--mute);text-transform:uppercase;font-weight:500">${x.tag} · ${x.date}</small><b>${esc(x.t)}</b></button>`).join('')}</div></div><div style="height:24px"></div>`;
+};
+V.account=()=>{
+ const f=S.atab,on=k=>f==='All'||f===k;
+ const rem=[...S.bm].map(k=>{const [i,j]=k.split('-').map(Number);return WEEK[i]&&WEEK[i][j]?[k,i,WEEK[i][j]]:null}).filter(Boolean).sort((a,b)=>a[1]-b[1]);
+ const fol=SHOWS.filter(x=>S.fav.has(x.id)),eps=EPS.filter(e=>S.sep.has(e.id)),arts=READ.filter(a=>S.saved.has(a.id));
+ const sec=(t,n,body,empty)=>`<div class="sh" style="padding-top:18px;padding-bottom:6px"><h3>${t}</h3><span class="n">${n}</span></div>${n?body:`<div class="empty" style="padding:14px 20px 6px;text-align:left">${empty}</div>`}`;
+ return `<div class="top"><div class="back" style="padding-left:16px;justify-content:space-between"><span>Account</span><button class="ib" data-a="settings" aria-label="Settings">${ic('cog')}</button></div>
+ <div class="chips" style="padding:0 10px 10px">${['All','Reminders','Shows','Episodes','Articles'].map(t=>`<button class="chip ${f===t?'on':''}" data-a="atab" data-t="${t}">${t}</button>`).join('')}</div></div>
+ ${on('Reminders')?sec('Upcoming reminders',rem.length,rem.map(([k,i,row])=>`<div class="slot" style="margin:0 10px 0 12px"><button class="slotb" data-a="show" data-id="${slug(row[2])}"><img src="${img(show(slug(row[2])).img)}" alt=""><div class="t"><span class="tm" style="font-size:14px">${dlab(i)} · ${row[0]} <span>${row[1]}</span></span><b style="font-size:15px">${esc(slotName(row))}</b></div></button><button class="ib bm" aria-label="Remove reminder" aria-pressed="true" data-a="bm" data-k="${k}">${ic('bm')}</button></div>`).join(''),'Tap the bookmark on a show in the Schedule to be reminded before it starts.'):''}
+ ${on('Shows')?sec('Shows you follow',fol.length,fol.map(x=>`<div class="slot" style="margin:0 10px 0 12px"><button class="slotb" data-a="show" data-id="${x.id}"><img src="${img(x.img)}" alt=""><div class="t"><b style="font-size:15px">${esc(x.title)}</b><small style="text-transform:none">w/ ${esc(x.host)}</small></div></button><button class="ib" style="color:var(--acc)" data-a="fav" data-k="${x.id}" aria-label="Unfollow ${esc(x.title)}">${ic('heart','fill')}</button></div>`).join(''),'Tap the heart on a show to follow it.'):''}
+ ${on('Episodes')?sec('Saved episodes',eps.length,eps.map(erow).join(''),'Save an episode from its page to find it here.'):''}
+ ${on('Articles')?sec('Saved articles',arts.length,arts.map(a=>`<div class="slot" style="margin:0 10px 0 12px"><button class="slotb" data-a="article" data-id="${a.id}"><img src="${img(a.img)}" alt=""><div class="t"><small>${a.tag} · ${a.date}</small><b style="font-size:15px">${esc(a.t)}</b></div></button><button class="ib bm" aria-pressed="true" data-a="asave" data-id="${a.id}" aria-label="Remove from saved">${ic('bm')}</button></div>`).join(''),'Save an article from Explore › Read to find it here.'):''}
+ <div style="height:24px"></div>`;
+};
+V.settings=()=>{const g=(t,rows)=>`<div class="sh" style="padding-top:18px;padding-bottom:6px"><h3 style="font-size:15px;color:var(--mute)">${t}</h3></div><div class="list" style="padding-bottom:0">${rows.map(([a,b,danger])=>`<button class="li" style="min-height:52px;padding-left:14px" data-a="toast" data-msg="${esc(a)}"><div class="t"><b style="font-weight:500${danger?';color:var(--live)':''}">${esc(a)}</b>${b?`<small style="text-transform:none">${esc(b)}</small>`:''}</div>${ic('right')}</button>`).join('')}</div>`;
+ return `<div class="top"><div class="back"><button class="ib" data-a="back" aria-label="Back">${ic('left')}</button><span>Settings</span></div></div>
+ ${document.documentElement.classList.contains('app')?`<div class="list" style="padding-top:10px;padding-bottom:0"><button class="li" style="min-height:52px;padding-left:14px;border:1px dashed var(--acc)" data-a="tools"><div class="t"><b style="font-weight:500">Prototype tools</b><small style="text-transform:none">Variants, notes, light / dark. Not part of the app</small></div>${ic('right')}</button></div>`:''}
+ ${g('Login details',[['Email','name@example.com'],['Change email'],['Change password']])}
+ ${g('App',[['Appearance','Follows system (light / dark)'],['Notifications','Reminders, new episodes from shows you follow'],['Streaming quality','High']])}
+ ${g('Newsletter',[['Unsubscribe','Updates from Black Rhino every other week']])}
+ ${g('About',[['About Black Rhino Radio'],['Terms and privacy'],['Sign out']])}
+ ${g('Danger zone',[['Delete account','You will lose all saved episodes, articles and events',1]])}<div style="height:24px"></div>`};
+V.show=c=>{
+ const s=show(c.id);const sev=REV.filter(e=>e.show===s.id);const hasEv=S.res&&sev.length>0;
+ const tabs=['Episodes','Videos'].concat(hasEv?['Events']:[]).concat(['Bio']);
+ let t=tabs.includes(c.t)?c.t:'Episodes';
+ let body='';
+ if(t==='Episodes')body=epList(EPS.filter(e=>e.show===s.id).concat(EPS.filter(e=>e.show!==s.id).slice(0,2)));
+ if(t==='Videos')body=`<div class="list" style="gap:8px">${VIDEOS.filter(v=>v.show===s.id).concat(VIDEOS.filter(v=>v.show!==s.id)).slice(0,2).map(mcard).join('')}</div>`;
+ if(t==='Events')body=`<div class="list" style="gap:12px">${sev.map(e=>`<div class="ep"><div class="im" style="height:200px"><img src="${img(e.img)}" alt=""></div><div class="meta"><small class="date">${e.d} · ${esc(e.v)}</small><b>${esc(e.t)}</b><small style="text-transform:none">Added by ${esc(s.host)}</small></div></div>`).join('')}</div>`;
+ if(t==='Bio')body=`<div class="dbody"><img src="${img(s.img)}" alt="" style="width:100%;border-radius:10px;aspect-ratio:4/3;object-fit:cover"><h1 style="font-size:18px">${esc(s.host)}</h1><p>${esc(s.bio)}</p></div>`;
+ return `<div class="top"><div class="back"><button class="ib" data-a="back" aria-label="Back">${ic('left')}</button><span>${esc(s.title)}</span></div></div>
+ <div class="cover"><img src="${img(s.img)}" alt=""><div class="cbar"><button class="cbtn pri" data-a="fav" data-k="${s.id}" aria-pressed="${S.fav.has(s.id)}">${ic('heart')}${S.fav.has(s.id)?'Following':'Follow'}</button><div class="grp"><button class="cbtn icon" data-a="toast" data-msg="System share sheet" aria-label="Share show">${ic('share')}</button></div></div></div>
+ <div class="dbody"><h1>${esc(s.title)} w/ ${esc(s.host)}</h1><div class="tags">${s.genres.map(g=>`<span class="tag">${esc(g)}</span>`).join('')}</div><small style="font-weight:700;font-size:12px">${esc(s.sched)}</small><p>${esc(s.desc)}</p></div>
+ <div class="ptabs" role="tablist">${tabs.map(x=>`<button role="tab" aria-selected="${x===t}" data-a="ptab" data-t="${x}">${x}${x==='Events'||x==='Bio'?'<span class="new">NEW</span>':''}</button>`).join('')}</div>${body}<div style="height:20px"></div>`;
+};
+V.ep=c=>{
+ const e=ep(c.id),s=show(e.show);
+ const more=EPS.filter(x=>x.id!==e.id).slice(0,4);
+ return `<div class="top"><div class="back"><button class="ib" data-a="back" aria-label="Back">${ic('left')}</button><span>${esc(e.title)}</span></div></div>
+ <div class="cover"><img src="${img(e.img)}" alt=""><div class="cbar"><button class="cbtn pri" data-a="play" data-k="${e.id}" aria-label="Play">${ic(isOn(e.id)?'pause':'play')}${isOn(e.id)?'Pause':'Play'}</button><div class="grp"><button class="cbtn icon" data-a="esave" data-id="${e.id}" aria-pressed="${S.sep.has(e.id)}" aria-label="Save episode">${ic('bm')}</button><button class="cbtn" data-a="ig" data-id="${e.id}" aria-label="Share to Instagram Story">${ic('ig')}Story</button></div></div></div>
+ <div class="dbody"><small style="display:flex;justify-content:space-between;color:var(--mute);font-size:11px;font-weight:500"><span>EPISODE</span><span>${e.date}</span></small><h1>${esc(e.title)}</h1><div class="tags">${e.genres.map(g=>`<span class="tag">${esc(g)}</span>`).join('')}</div><p>${esc(e.desc||s.desc)}</p>
+ <button class="li" data-a="show" data-id="${s.id}"><img src="${img(s.img)}" alt=""><div class="t"><small>Show</small><b>${esc(s.title)} w/ ${esc(s.host)}</b></div>${ic('right')}</button>
+ <div><b style="font-size:16px">Tracklist</b>${(e.tl||[]).length?e.tl.map(([a,b])=>`<div class="track"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join(''):'<p style="color:var(--mute);margin-top:8px">No tracklist published for this episode.</p>'}</div></div>
+ <div class="sec"><div class="sh"><h3>You may also like</h3></div><div class="rail">${more.map(x=>`<button class="card" style="width:160px" data-a="ep" data-id="${x.id}"><div class="im" style="width:160px;height:160px"><img src="${img(x.img)}" alt=""></div><div class="meta"><small>${x.date}</small><b>${esc(x.title)}</b></div></button>`).join('')}</div></div><div style="height:24px"></div>`;
+};
+
+/* notes per screen */
+const NOTES={
+home:['The live box is now 300px tall. Once scrolled past, it collapses into a sticky live bar (like WorldwideFM’s black listen strip) with play and a Schedule shortcut. Scroll the phone to see it.','Schedule stays directly under the live box.','Genres sit near the top as large chips; tapping one opens filtered results.','The old full-width slider is now the Black Rhino Picks rail: smaller cards that swipe left.','Events (2–3, chosen by the team) and Latest videos rails. The Events rail disappears when fewer than 2 are picked; try the control below.','The mini player and the bottom navigation float over the feed as separate cards, with content scrolling behind them. Solid surfaces, no blur, so it works the same on Android. The listen-back player is a slim bar (Rinse / NTS). Tap it to open the full player, where AirPlay, Cast and a “Join the chat” option for the live stream sit.'],
+radio:['Two versions of this tab are in the Component workbench below, under Radio: the current structure and a proposed one.','Open any show to see the new resident tabs.'],
+schedule:['Rinse-style day strip pinned at the top, showing this week’s real schedule from the website; it opens on today. The continuous scroll is kept: tap a day to jump, and scrolling updates the selected day.','Large start times, end times dimmed, the ON AIR row plays straight from the list. Earlier shows fade and replays are tagged.','Tapping any row, past or upcoming, opens that show’s page; Back returns to the same place in the schedule.','Bookmarks set reminders, as now.','Two ways to show events in the schedule are in the Component workbench below, under Schedule.'],
+explore:['Four ways to organise this tab are in the Component workbench below, under Explore.','Video leaves the bottom bar. Explore holds Video, Events, Read and Schedule, with the same top menu style as Radio.','Video follows the Figma Video section: a featured slider on top, then media cards. Tapping a video opens the full player with the Video / Audio switcher. After you close it, the video keeps playing in the mini player, which is the only play control on the screen, and its card in the list is marked Now playing.','Events lists the radio\'s own events. Read follows the Read template in the Figma file: tag filters and a mixed grid of cards (the web breadcrumb title is dropped). Tap a card to open the article.'],
+search:['Genres reshuffle every time Search opens, per the brief. Switch tabs and come back to see it.','Tapping a genre adds it as a removable chip inside the search field, and the field stays free to search within that genre (“Search in Dub”). Remove it with the x or Backspace.','Three search layouts are in the Component workbench below, under the Search tab: switch between them and type in the field to compare.'],
+account:['Account is now the place for everything you saved: reminders, shows you follow, saved episodes and saved articles, with chips to filter. Removing an item here updates it everywhere.','Settings moved behind the cog in the top right: login details, appearance, notifications, newsletter and delete account, as in the Figma My Account screen.'],
+settings:['Reached from the cog on Account. Appearance follows the system setting (native dark mode); use the Light/Dark control below to simulate it.'],
+show:['A new Events tab appears when the resident has uploaded events on the website. Toggle it with the control below.','Info is renamed Bio and shows the artist bio. It needs its own API field instead of the show description.'],
+article:['Article layout follows the Article template in the Figma file: title, hero image, tag with author and date, share and save, lead paragraph, sections with images and pull quotes, “Read more articles about” tags and “Explore other articles”.','The first article uses the real text and images from the file. Type sizes are scaled down a step from the web template to match the app.'],
+ep:['The show and episode covers share one action bar: the main action as a light pill on the left (Follow on a show, Play on an episode), secondary actions as dark round buttons on the right (Share; Save and Story). Share to Story stays visible on the image.','The sheet previews the Story card and lets the resident pick a 15 or 30 second music snippet.']
+};
+const COV=[
+ ['Native dark mode','Controls','mode'],['Home: scroll down + swipe-left rails','Home','home'],['Live box shrinks, becomes a bar on scroll','Home','home'],['Picks, Events (2–3), Latest videos','Home','home'],['Genres more visible','Home','home'],['Smaller listen-back player','Player','player'],['Schedule: days on top + scroll','Schedule','sched'],['Explore: Video / Events / Read / Schedule','Explore','explore'],['Resident tabs: Events, Info → Bio','Resident','show'],['Share to Instagram Story + snippet','Episode','ig'],['Bottom tabs act as back to top','Any tab','home'],['Randomised genres in Search','Search','search'],['AirPlay / Cast button','Player','player']
+];
+
+/* render */
+function render(keepScroll){
+ const c=cur();const y=view.scrollTop;
+ view.innerHTML=V[c.v](c);
+ view.scrollTop=keepScroll?y:(c.y||0);
+ if(!keepScroll&&c.y==null&&$('dh'+T0)){view.scrollTop=$('dh'+T0).offsetTop-view.querySelector('.top').offsetHeight+2}
+ $('tabs').innerHTML=[['home','Home','home'],['radio','Radio','radio'],['search','Search','search'],['explore','Explore','explore'],['account','Account','user']].map(([k,l,i])=>`<button class="tab" data-a="tab" data-to="${k}" ${S.tab===k?'aria-current="page"':''}>${ic(i)}${l}</button>`).join('');
+ $('notes').innerHTML=(NOTES[c.v]||[]).map(n=>`<li>${esc(n)}</li>`).join('');
+ mini();onScroll();
+ wire('hero','dots','slide');wire('vhero','vdots','vslide');
+ const q=$('q');if(q){q.onkeydown=e=>{if(e.key==='Backspace'&&!q.value&&S.gf){S.gf=null;render();$('q').focus()}};q.oninput=()=>{S.gq=q.value;const p=q.selectionStart;render(true);const n=$('q');n.focus();n.setSelectionRange(p,p)}}
+}
+function wire(hid,did,key){
+ const hero=$(hid);if(!hero)return;hero.scrollLeft=(S[key]||0)*393;
+ const go=n=>hero.scrollTo({left:Math.max(0,Math.min(2,n))*hero.clientWidth,behavior:'smooth'});
+ hero.addEventListener('scroll',()=>{const i=Math.round(hero.scrollLeft/hero.clientWidth);S[key]=i;document.querySelectorAll('#'+did+' button').forEach((b,j)=>b.setAttribute('aria-current',j===i))},{passive:true});
+ hero.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();go((S[key]||0)+(e.key==='ArrowRight'?1:-1))}});
+ hero.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&!e.target.closest('button')){const sx=e.clientX;addEventListener('pointerup',u=>{const dx=u.clientX-sx;if(Math.abs(dx)>40)go((S[key]||0)+(dx<0?1:-1))},{once:true})}});
+}
+function mini(){
+ const p=S.p,live=p.kind==='live',e=live?null:ep(p.id);
+ const pct=live?100:(p.pos/e.dur*100);
+ $('mini').innerHTML=`${live?'':`<div class="scrub" id="scrub" role="slider" aria-label="Seek" tabindex="0"><i class="prog" style="width:${pct}%"></i></div>`}<img src="${img(live?LIVE.img:e.img)}" alt="">${pbtn(pkey(),'ib',live?'stop':'pause')}<button class="t" data-a="player" style="text-align:left"><b>${live?'<span class="pill" style="margin-right:6px"><i class="dot"></i>LIVE</span>':''}${esc(live?LIVE.title:e.title)}</b><small>${live?LIVE.time:t2(p.pos)+' / '+t2(e.dur)}</small></button><button class="ib" data-a="player" aria-label="Open player">${ic('up')}</button>`;
+}
+document.addEventListener('pointerdown',ev=>{
+ const sc=ev.target.closest('#scrub');if(!sc||S.p.kind==='live')return;ev.preventDefault();
+ const e=ep(S.p.id);const set=x=>{const r=sc.getBoundingClientRect();S.p.pos=Math.round(Math.max(0,Math.min(1,(x-r.left)/r.width))*e.dur);sc.querySelector('.prog').style.width=S.p.pos/e.dur*100+'%';const sm=$('mini').querySelector('.t small');if(sm)sm.textContent=t2(S.p.pos)+' / '+t2(e.dur)};
+ sc.classList.add('drag');set(ev.clientX);
+ const mv=m=>set(m.clientX),up=()=>{sc.classList.remove('drag');removeEventListener('pointermove',mv);removeEventListener('pointerup',up)};
+ addEventListener('pointermove',mv);addEventListener('pointerup',up);
+});
+function refreshPlay(){
+ document.querySelectorAll('[data-a=play]').forEach(b=>{const k=b.dataset.k;const on=isOn(k);b.innerHTML=ic(on?(k==='live'?'stop':'pause'):'play')+(b.classList.contains('cbtn')?(on?'Pause':'Play'):'');b.setAttribute('aria-label',on?'Stop':'Play')});
+ if($('phone').classList.contains('sheeted')&&S.sheet==='player')playerSheet();
+}
+function onScroll(){
+ const c=cur();c.y=view.scrollTop;
+ const lb=$('livebar');if(lb)lb.classList.toggle('on',view.scrollTop>250);
+ const days=$('days');if(days){
+  const top=view.querySelector('.top').offsetHeight;let a=null;
+  DAYS.forEach((_,i)=>{const h=$('dh'+i);if(h){if(a===null)a=i;if(h.offsetTop-top-4<=view.scrollTop)a=i}});if(a===null)a=T0;
+  days.querySelectorAll('.day').forEach((b,i)=>b.setAttribute('aria-selected',i===a));
+  const ab=days.children[a];if(ab&&S.lastDay!==a){S.lastDay=a;days.scrollTo({left:ab.offsetLeft-60,behavior:'smooth'})}
+ }
+}
+view.addEventListener('scroll',onScroll,{passive:true});
+
+/* sheets */
+function openSheet(kind){S.sheet=kind;kind==='player'?playerSheet():igSheet();phone.classList.add('sheeted');$('sbody').scrollTop=0}
+function closeSheet(){phone.classList.remove('sheeted');S.sheet=null;clearInterval(S.snipT)}
+function playerSheet(){
+ const p=S.p,live=p.kind==='live',e=live?null:ep(p.id),s=show(live?LIVE.show:e.show);
+ $('sbody').innerHTML=`<b style="font-size:18px">${live?'Live now':e.video?'Video':'Listen back'}</b><div class="vart"><img class="art" src="${img(live?LIVE.img:e.img)}" alt="" ${!live&&e.video&&S.vmode==='audio'?'style="filter:grayscale(1) brightness(.6)"':''}>${!live&&e.video?`<span class="vbadge">${S.vmode==='audio'?'AUDIO ONLY':'VIDEO'}</span>`:''}</div>
+ ${!live&&e.video?`<div class="switcher" role="group" aria-label="Playback">${['video','audio'].map(m=>`<button aria-pressed="${S.vmode===m}" data-a="vmode" data-m="${m}">${m==='video'?'Video':'Audio'}</button>`).join('')}</div>`:''}
+ <div><b style="font-size:18px;display:block">${esc(live?LIVE.title:e.title)}</b><span style="font-size:14px">Hosted by ${esc(s.host)}</span></div>
+ ${live?`<div class="pill" style="font-size:12px"><i class="dot"></i>LIVE · ${LIVE.time}</div>`:`<div><div class="seek"><i style="width:${p.pos/e.dur*100}%"></i></div><div class="times"><span>${t2(p.pos)}</span><span>${t2(e.dur)}</span></div></div>`}
+ <div class="ctrls">${live?'':`<button class="ib" data-a="skip" data-d="-15" aria-label="Back 15 seconds">${ic('b15')}</button>`}<button class="main" data-a="play" data-k="${pkey()}" aria-label="Play">${ic(isOn(pkey())?(live?'stop':'pause'):'play')}</button>${live?'':`<button class="ib" data-a="skip" data-d="15" aria-label="Forward 15 seconds">${ic('f15')}</button>`}</div>
+ ${live?`<button class="sec2" data-a="toast" data-msg="Chat: open question for this update">Join the chat</button>`:''}<div class="row3"><button class="ib" data-a="fav" data-k="${s.id}" aria-label="Follow show" style="color:${S.fav.has(s.id)?'#9747ff':''}">${ic('heart')}</button><div class="out"><button class="ib" data-a="toast" data-msg="AirPlay: pick a speaker or TV" aria-label="AirPlay">${ic('airplay')}</button><button class="ib" data-a="toast" data-msg="Google Cast: pick a device" aria-label="Cast">${ic('cast')}</button></div>${live?`<button class="ib" data-a="toast" data-msg="System share sheet" aria-label="Share">${ic('share')}</button>`:`<button class="ib" data-a="ig" data-id="${e.id}" aria-label="Share to Story">${ic('ig')}</button>`}</div>
+ ${live?'':`<div style="background:var(--surf2);border-radius:12px;padding:14px 16px"><b style="color:var(--mute)">Tracklist</b>${(e.tl||[]).length?e.tl.slice(0,4).map(([a,b])=>`<div class="track"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join(''):'<div class="track"><span>No tracklist published.</span></div>'}</div>`}`;
+}
+const BARS=[...Array(48)].map((_,i)=>0.25+0.75*Math.abs(Math.sin(i*1.7)*Math.cos(i*.37)));
+function igSheet(){
+ const e=ep(S.igId),s=show(e.show),sn=S.snip,total=e.dur;
+ const per=total/BARS.length,a=Math.floor(sn.start),b=a+Math.max(1,Math.round(sn.len/60*1.6));
+ $('sbody').innerHTML=`<b style="font-size:18px">Share to Instagram Story</b>
+ <div class="story"><img src="${img(e.img)}" alt=""><span class="logo">BLACK RHINO RADIO</span><div class="sticker"><img src="${img(e.img)}" alt="" style="position:static;width:34px;height:34px;border-radius:6px;object-fit:cover;z-index:0;filter:none"><div><b>${esc(e.title)}</b><small>${sn.len}s snippet · ${t2(sn.start*per)}</small></div></div><small style="font-size:10px;opacity:.85">Listen on the Black Rhino Radio app</small></div>
+ <div><div class="opt"><b>Music snippet</b><div class="tog">${[15,30].map(l=>`<button aria-pressed="${sn.len===l}" data-a="snlen" data-l="${l}">${l}s</button>`).join('')}</div></div>
+ <p style="margin:6px 0 10px;font-size:12px;color:var(--mute)">Tap the waveform to choose which part plays on the Story.</p>
+ <div class="wave" id="wave">${BARS.map((h,i)=>`<i class="${i>=a&&i<b?'in':''}" style="height:${h*100}%"></i>`).join('')}<span class="win" style="left:${a/BARS.length*100}%;width:${(b-a)/BARS.length*100}%"></span></div>
+ <div class="times"><span>${t2(sn.start*per)}</span><span>${t2(total)}</span></div></div>
+ <div style="display:flex;gap:8px"><button class="sec2" style="flex:1" data-a="preview">${ic('play')}Preview</button><button class="sec2" style="flex:1" data-a="toast" data-msg="Link copied">${ic('link')}Copy link</button></div>
+ <button class="prim" data-a="igsend">${ic('ig')}Share to Story</button>`;
+ $('wave').onclick=ev=>{const r=ev.currentTarget.getBoundingClientRect();const s=phone.getBoundingClientRect().width/393;const x=(ev.clientX-r.left)/r.width;S.snip.start=Math.min(BARS.length-2,Math.max(0,Math.floor(x*BARS.length)));igSheet()};
+}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(S.tt);S.tt=setTimeout(()=>t.classList.remove('on'),1800)}
+
+/* navigation */
+function push(o){const st=S.stack[S.tab];st[st.length-1].y=view.scrollTop;st.push(o);render()}
+function goTab(t){
+ if(S.tab===t){const st=S.stack[t];if(st.length>1){S.stack[t]=[st[0]];st[0].y=0;render()}else view.scrollTo({top:0,behavior:'smooth'});return}
+ S.tab=t;if(t==='search'){shuffleGenres()}render();
+}
+function shuffleGenres(){S.gorder=[...GEN].sort(()=>Math.random()-.5).slice(0,16);S.gseed=Math.floor(Math.random()*8)}
+shuffleGenres();
+
+document.addEventListener('click',ev=>{
+ const b=ev.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,d=b.dataset;
+ if(a==='tab')goTab(d.to);
+ else if(a==='go'&&d.to==='schedule')push({v:'schedule'});
+ else if(a==='back'){const st=S.stack[S.tab];if(st.length>1){st.pop();render()}}
+ else if(a==='ep')push({v:'ep',id:d.id});
+ else if(a==='show')push({v:'show',id:d.id,t:'Episodes'});
+ else if(a==='ptab'){cur().t=d.t;render(true)}
+ else if(a==='sub'){cur().sub=d.sub;cur().y=0;S.lastDay=null;render()}
+ else if(a==='article')push({v:'article',id:d.id})
+ else if(a==='asave'){const on=!S.saved.has(d.id);on?S.saved.add(d.id):S.saved.delete(d.id);b.setAttribute('aria-pressed',on);toast(on?'Saved to your account':'Removed from saved');if(cur().v==='account')render(true)}
+ else if(a==='atag')exGo('Read',{tag:d.t});
+ else if(a==='settings')push({v:'settings'})
+ else if(a==='atab'){S.atab=d.t;render(true)}
+ else if(a==='esave'){const on=!S.sep.has(d.id);on?S.sep.add(d.id):S.sep.delete(d.id);b.setAttribute('aria-pressed',on);toast(on?'Saved to your account':'Removed from saved')}
+ else if(a==='rtag'){cur().tag=d.t;render(true)}
+ else if(a==='radio'){S.tab='radio';S.stack.radio=[{v:'radio',sub:'Latest'}];render()}
+ else if(a==='explore')exGo(d.sub);
+ else if(a==='exsee'){const m=S.wb.explore;if(m==='c'){d.sub==='Schedule'?push({v:'schedule'}):push({v:'explore',sub:d.sub,drill:1})}else if(m==='d'){if(d.sub==='Schedule')push({v:'schedule'});else{cur().ft=d.sub;cur().y=0;render()}}else{cur().sub=d.sub;cur().y=0;S.lastDay=null;render()}}
+ else if(a==='xft'){cur().ft=d.t;cur().y=0;render()}
+ else if(a==='genre'){S.tab='search';S.stack.search=[{v:'search'}];S.gf=d.g;S.gq='';S.sscope='All';render()}
+ else if(a==='gclear'){S.gf=null;S.sscope='All';render();const n=$('q');n&&n.focus()}
+ else if(a==='sclear'){S.gq='';S.sscope='All';render();const n=$('q');n&&n.focus()}
+ else if(a==='sq'){S.gq=d.q;render()}
+ else if(a==='scope'){S.sscope=d.s;render(true)}
+ else if(a==='rg'){S.rg=d.g==='All'?null:d.g;render(true)}
+ else if(a==='rtype'){S.rtype=d.t;render(true)}
+ else if(a==='rsort'){S.rsort=S.rsort==='az'?'recent':'az';render(true)}
+ else if(a==='resume'){const e=ep(d.id);S.p={kind:'ep',id:d.id,playing:true,pos:Math.round(e.dur*d.f)};mini();refreshPlay()}
+ else if(a==='shuffle'){shuffleGenres();render(true)}
+ else if(a==='smode'){S.smode=d.m;S.lastDay=null;cur().y=d.m==='events'?0:null;render()}
+ else if(a==='day'){const h=$('dh'+d.i);if(!h){toast('No events on this day');return}const top=view.querySelector('.top').offsetHeight;view.scrollTo({top:h.offsetTop-top+2,behavior:'smooth'})}
+ else if(a==='bm'){const on=!S.bm.has(d.k);on?S.bm.add(d.k):S.bm.delete(d.k);b.setAttribute('aria-pressed',on);toast(on?'Reminder set':'Reminder removed');if(cur().v==='account')render(true)}
+ else if(a==='fav'){const on=!S.fav.has(d.k);on?S.fav.add(d.k):S.fav.delete(d.k);b.style.color=on?'#9747ff':'';toast(on?'Following':'Unfollowed');if(['radio','account','show'].includes(cur().v))render(true)}
+ else if(a==='play'){const k=d.k;if(pkey()===k)S.p.playing=!S.p.playing;else S.p=k==='live'?{kind:'live',playing:true,pos:0}:{kind:'ep',id:k,playing:true,pos:Math.round(ep(k).dur*.32)};mini();refreshPlay();if(cur().v==='explore'&&cur().sub==='Video')render(true)}
+ else if(a==='video'){S.p={kind:'ep',id:d.id,playing:true,pos:0};S.vmode='video';mini();refreshPlay();if(cur().v==='explore'||cur().v==='show')render(true);openSheet('player')}
+ else if(a==='vclose'){S.p={kind:'live',id:null,playing:false,pos:0};render(true)}
+ else if(a==='vmode'){S.vmode=d.m;playerSheet()}
+ else if(a==='skip'){S.p.pos=Math.max(0,Math.min(ep(S.p.id).dur,S.p.pos+ +d.d));mini();playerSheet()}
+ else if(a==='player')openSheet('player');
+ else if(a==='close')closeSheet();
+ else if(a==='ig'){S.igId=d.id;openSheet('ig')}
+ else if(a==='snlen'){S.snip.len=+d.l;igSheet()}
+ else if(a==='preview'){toast(`Playing ${S.snip.len}s snippet`)}
+ else if(a==='igsend'){closeSheet();toast('Opens Instagram with the Story ready to post')}
+ else if(a==='slide'){const h=$(d.h||'hero');h.scrollTo({left:+d.i*h.clientWidth,behavior:'smooth'})}
+ else if(a==='toast')toast(d.msg);
+ else if(a==='tools'){H.classList.add('tools');document.querySelector('.panel').scrollTop=0}
+});
+$('scrim').onclick=closeSheet;
+setInterval(()=>{if(S.p.playing&&S.p.kind==='ep'){const e=ep(S.p.id);S.p.pos=Math.min(e.dur,S.p.pos+1);mini();if(S.sheet==='player'){const s=$('sbody').querySelector('.seek i');if(s){s.style.width=S.p.pos/e.dur*100+'%';$('sbody').querySelector('.times span').textContent=t2(S.p.pos)}}}},1000);
+
+/* workbench: add a component here with its options and a preview(variant) function */
+const WB=[{k:'genre',name:'Genre tile',where:'Home row and Search grid',opts:[
+  ['photo','A · Photo tile','Black-and-white archive photo with a colour tint and the show count.'],
+  ['type','B · Type tile','No photo: surface card with a hairline border, like the app’s tags. Lightest to load and to maintain.'],
+  ['disc','C · Disc','Round photo with the name under it. Fits more per row.']],
+  preview:v=>['Dub','Jungle','House'].map((g,i)=>gtile(g,i,false,v)).join('')},
+ {k:'search',name:'Search',where:'Search tab. Try typing “low” or “dub” in the phone',opts:[
+  ['a','A · Genres first','Current: genre grid when empty; typing lists matching episodes only.'],
+  ['b','B · Scoped results','Recent searches when empty. Results grouped into Shows, Residents, Episodes and Genres, with filter chips showing counts, a clear button and highlighted matches.'],
+  ['c','C · Suggestions','Empty state does more: on air now, recent searches, trending shows, genres as a compact cloud. Typing gives one mixed list, each row labelled by type (as Rinse does).']]},
+ {k:'sched',name:'Schedule',where:'Schedule screen. Tomorrow and one later day have sample events',opts:[
+  ['a','A · Programs only','Current: no events in the schedule.'],
+  ['b','B · Dots + inline events','A purple dot under days that have an event. The event sits in that day’s list as its own highlighted row, after the programs. One list, nothing to switch.'],
+  ['c','C · Programs / Events switch','Dots on the days, plus Programs and Events chips under the day strip. Events mode shows only event cards and dims days without one. In Programs mode a day with an event gets a one-line link to it.']]},
+ {k:'radio',name:'Radio',where:'Radio tab',opts:[
+  ['a','A · Current','Five tabs: Latest, Shows, Specials, Series, Collections. Large cards everywhere, as in the Figma file.'],
+  ['b','B · Proposed','Three tabs: Latest, Shows, Collections. Latest has genre chips, Continue listening, day headers, compact rows and play straight from the list. Shows has Shows / Specials / Series as filters, Following first with a new-episode dot, then A–Z with a sort. Collections are playlist cards.']]},
+ {k:'explore',name:'Explore',where:'Explore tab',opts:[
+  ['a','A · Four tabs','Current: Video, Events, Read, Schedule as tabs; opens on Video. Simple, but you only see one content type at a time and Schedule is the last tab.'],
+  ['b','B · Overview + tabs','Adds an All tab that opens first: on air and up next, then Events, Videos and Read rails. “See all” jumps to that tab. Same tabs as A, so the smallest change.'],
+  ['c','C · Hub + drill-in','No tabs. Four large tiles (Video, Events, Read, Schedule) and a short “New this week” list. Each section opens as its own screen with Back. Clearest map of what is in here; one more tap to reach lists.'],
+  ['d','D · One feed','A single mixed feed of events, videos and articles, each labelled by type, with All / Video / Events / Read chips to filter. Schedule becomes an On air strip at the top. Best for browsing; least structure.']]}];
+function workbench(){
+ const c=WB.find(x=>x.k===S.wbc);
+ $('wtabs').innerHTML=WB.map(x=>`<button aria-pressed="${x.k===S.wbc}" data-wc="${x.k}">${esc(x.name)}</button>`).join('');
+ $('wopts').innerHTML=`<small style="display:block;color:var(--pm);font-size:12px;margin-bottom:4px">Used in: ${esc(c.where)}. Pick one to apply it in the phone.</small>`+c.opts.map(([v,n,d])=>`<div class="wopt"><div class="hd"><div>${esc(n)}<small>${esc(d)}</small></div><button class="use" aria-pressed="${S.wb[c.k]===v}" data-wv="${v}">${S.wb[c.k]===v?'In use':'Use'}</button></div>${c.preview?`<div class="pv" data-mode="${S.mode}" inert>${c.preview(v)}</div>`:''}</div>`).join('');
+}
+$('wbbox').onclick=e=>{const t=e.target.closest('[data-wc]'),u=e.target.closest('[data-wv]');
+ if(u&&innerWidth<=640)$('pwrap').scrollIntoView({behavior:'smooth'});
+ if(t){S.wbc=t.dataset.wc;workbench()}
+ if(u){S.wb[S.wbc]=u.dataset.wv;workbench();if(S.wbc==='search'){S.tab='search';S.stack.search=[{v:'search'}];render()}else if(S.wbc==='radio'){S.tab='radio';S.stack.radio=[{v:'radio',sub:'Latest'}];render()}else if(S.wbc==='sched'){S.smode='programs';exGo('Schedule')}else if(S.wbc==='explore'){S.tab='explore';S.stack.explore=[exRoot()];render()}else{if(cur().v!=='search'&&cur().v!=='home')S.tab='home';render(true)}}};
+/* panel controls */
+function syncCtl(){
+ phone.dataset.mode=S.mode;workbench();$('tc').content=S.mode==='dark'?'#0b0b0b':'#d7d7d7';if(document.documentElement.classList.contains('app'))document.body.style.background=S.mode==='dark'?'#0b0b0b':'#d7d7d7';
+ document.querySelectorAll('#modeTog button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===S.mode));
+ document.querySelectorAll('#evTog button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.ev===S.ev));
+ document.querySelectorAll('#resTog button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.res==='1')===S.res));
+}
+$('modeTog').onclick=e=>{const b=e.target.closest('button');if(b){S.mode=b.dataset.mode;syncCtl()}};
+$('evTog').onclick=e=>{const b=e.target.closest('button');if(b){S.ev=+b.dataset.ev;syncCtl();if(cur().v==='home')render(true)}};
+$('resTog').onclick=e=>{const b=e.target.closest('button');if(b){S.res=b.dataset.res==='1';syncCtl();if(cur().v==='show')render(true)}};
+$('cov').innerHTML=COV.map(([t,w,k])=>`<button data-c="${k}"><span>${esc(t)}</span><em>${w}</em></button>`).join('');
+$('cov').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.c;closeSheet();
+ if(k==='mode'){S.mode=S.mode==='dark'?'light':'dark';syncCtl();return}
+ if(k==='home'){S.tab='home';S.stack.home=[{v:'home'}];render()}
+ if(k==='player'){if(S.p.kind==='live')S.p={kind:'ep',id:'e1',playing:true,pos:1458};render();openSheet('player')}
+ if(k==='sched')exGo('Schedule');
+ if(k==='explore'){S.tab='explore';S.stack.explore=[exRoot()];render()}
+ if(k==='show'){S.tab='radio';S.stack.radio=[{v:'radio',sub:'Shows'},{v:'show',id:'wuppercut',t:'Events'}];render()}
+ if(k==='ig'){S.tab='radio';S.stack.radio=[{v:'radio',sub:'Latest'},{v:'ep',id:'e2'}];render();S.igId='e2';openSheet('ig')}
+ if(k==='search'){S.tab='search';S.gq='';shuffleGenres();render()}
+ if(innerWidth<=640)$('pwrap').scrollIntoView({behavior:'smooth'});
+};
+
+/* fit phone to viewport */
+function fit(){if(H.classList.contains('app'))return;const w=$('pwrap');const s=Math.min(1,(innerHeight-48)/872,(innerWidth>640?innerWidth*.5-30:innerWidth-40)/413);phone.style.transform=`scale(${s})`;w.style.width=393*s+'px';w.style.height=852*s+'px'}
+const H=document.documentElement,VP0=$('vp').content;
+function appMode(on){H.classList.toggle('app',on);H.classList.remove('tools');
+ $('vp').content=on?'width=393, viewport-fit=cover, user-scalable=no':VP0;
+ const w=$('pwrap');if(on){phone.style.transform='';w.style.width=w.style.height=''}else fit();
+ try{on?sessionStorage.setItem('brrApp','1'):sessionStorage.removeItem('brrApp')}catch(e){}
+ render(true)}
+$('appOn').onclick=()=>appMode(true);$('appOff').onclick=()=>appMode(false);$('toolsX').onclick=()=>H.classList.remove('tools');
+document.querySelector('.panel').addEventListener('click',e=>{if(H.classList.contains('tools')&&e.target.closest('[data-wv],.cov button'))H.classList.remove('tools')});
+addEventListener('resize',fit);
+{let st=false;try{st=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true||/[?&]app\b/.test(location.search)||sessionStorage.getItem('brrApp')==='1'}catch(e){}
+ if(st){const mq=matchMedia('(prefers-color-scheme: dark)');S.mode=mq.matches?'dark':'light';mq.addEventListener('change',e=>{S.mode=e.matches?'dark':'light';syncCtl()});appMode(true);syncCtl()}else fit()}
+syncCtl();render();
+}
+</script>
+</body>
+</html>
