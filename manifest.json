@@ -1,7 +1,7 @@
 {
- "name": "Black Rhino Radio (prototype)",
+ "name": "Black Rhino Radio",
  "short_name": "Black Rhino",
- "start_url": "./?app",
+ "start_url": "./",
  "scope": "./",
  "display": "standalone",
  "orientation": "portrait",
