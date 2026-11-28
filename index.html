@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>window.BRR_BUILD='app';window.BRR_WB={"genre":"photo","search":"a","sched":"a","radio":"a","explore":"a"};</script>
+<script>window.BRR_BUILD='app';window.BRR_WB={"genre":"disc","search":"b","sched":"c","radio":"b","explore":"c"};</script>
 <meta charset="utf-8">
 <meta name="viewport" id="vp" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -496,7 +496,7 @@ const dlab=i=>i===T0?'Today':i===T0+1?'Tomorrow':fmt(DAYS[i],{weekday:'short'});
 const fmt=(d,o)=>d.toLocaleDateString('en-GB',o);
 
 /* state */
-const S={mode:'dark',tab:'home',ev:2,res:true,wb:{genre:'photo',search:'a',sched:'a',radio:'a',explore:'a'},rg:null,rtype:'All',rsort:'az',smode:'programs',wbc:'genre',sscope:'All',gf:null,saved:new Set(['r0']),sep:new Set(['e11','e2']),atab:'All',vmode:'video',recent:['Low Freq','dub techno','jazzunit'],
+const S={mode:'dark',tab:'home',ev:2,res:true,wb:{genre:'disc',search:'b',sched:'c',radio:'b',explore:'c'},rg:null,rtype:'All',rsort:'az',smode:'programs',wbc:'genre',sscope:'All',gf:null,saved:new Set(['r0']),sep:new Set(['e11','e2']),atab:'All',vmode:'video',recent:['Low Freq','dub techno','jazzunit'],
  stack:{home:[{v:'home'}],radio:[{v:'radio',sub:'Latest'}],search:[{v:'search'}],explore:[{v:'explore',sub:'Video'}],account:[{v:'account'}]},
  p:{kind:'live',id:null,playing:false,pos:0},bm:new Set(['0-6','1-5']),fav:new Set(['jazzunit','dim-light']),snip:{start:12,len:15},gq:''};
 const cur=()=>{const s=S.stack[S.tab];return s[s.length-1]};
@@ -924,13 +924,13 @@ WB.sort((x,y)=>['genre','radio','search','explore','sched'].indexOf(x.k)-['genre
 function workbench(){
  const c=WB.find(x=>x.k===S.wbc);
  $('wtabs').innerHTML=WB.map(x=>`<button aria-pressed="${x.k===S.wbc}" data-wc="${x.k}">${esc(x.name)}</button>`).join('');
- $('wopts').innerHTML=`<small style="display:block;color:var(--pm);font-size:12px;margin-bottom:4px">Used in: ${esc(c.where)}. Pick one to apply it in the phone. Your picks are remembered on this device.</small>`+c.opts.map(([v,n,d])=>`<div class="wopt"><div class="hd"><div>${esc(n)}<small>${esc(d)}</small></div><button class="use" aria-pressed="${S.wb[c.k]===v}" data-wv="${v}">${S.wb[c.k]===v?'In use':'Use'}</button></div>${c.preview?`<div class="pv" data-mode="${S.mode}" inert>${c.preview(v)}</div>`:''}</div>`).join('')+`<button data-wreset style="margin-top:10px;padding:6px 0;font-size:13px;color:var(--pm);text-decoration:underline;min-height:36px">Reset to original</button><div style="margin-top:10px;font-size:12px;color:var(--pm)">App link picks: <code id="wjson" style="user-select:all;word-break:break-all;color:var(--pi)">${esc(JSON.stringify(S.wb))}</code> <button data-wcopy style="margin-left:6px;padding:4px 10px;border-radius:8px;border:1px solid var(--pl);color:var(--pi);font-size:12px">Copy</button></div>`;
+ $('wopts').innerHTML=`<small style="display:block;color:var(--pm);font-size:12px;margin-bottom:4px">Used in: ${esc(c.where)}. Pick one to apply it in the phone. Your picks are remembered on this device.</small>`+c.opts.map(([v,n,d])=>`<div class="wopt"><div class="hd"><div>${esc(n)}<small>${esc(d)}</small></div><button class="use" aria-pressed="${S.wb[c.k]===v}" data-wv="${v}">${S.wb[c.k]===v?'In use':'Use'}</button></div>${c.preview?`<div class="pv" data-mode="${S.mode}" inert>${c.preview(v)}</div>`:''}</div>`).join('')+`<button data-wreset style="margin-top:10px;padding:6px 0;font-size:13px;color:var(--pm);text-decoration:underline;min-height:36px">Reset to defaults</button><div style="margin-top:10px;font-size:12px;color:var(--pm)">App link picks: <code id="wjson" style="user-select:all;word-break:break-all;color:var(--pi)">${esc(JSON.stringify(S.wb))}</code> <button data-wcopy style="margin-left:6px;padding:4px 10px;border-radius:8px;border:1px solid var(--pl);color:var(--pi);font-size:12px">Copy</button></div>`;
 }
 $('wbbox').onclick=e=>{const t=e.target.closest('[data-wc]'),u=e.target.closest('[data-wv]');
  if(u&&innerWidth<=640)$('pwrap').scrollIntoView({behavior:'smooth'});
  if(e.target.closest('[data-wcopy]')){const el=$('wjson');(async()=>{try{await navigator.clipboard.writeText(el.textContent)}catch(_){const r=document.createRange();r.selectNodeContents(el);const g=getSelection();g.removeAllRanges();g.addRange(r)}})()}
  if(t){S.wbc=t.dataset.wc;workbench()}
- if(e.target.closest('[data-wreset]')){try{localStorage.removeItem('brrWB')}catch(_){}S.wb={genre:'photo',search:'a',sched:'a',radio:'a',explore:'a'};S.stack.explore=[exRoot()];workbench();render()}
+ if(e.target.closest('[data-wreset]')){try{localStorage.removeItem('brrWB')}catch(_){}S.wb={genre:'disc',search:'b',sched:'c',radio:'b',explore:'c'};S.stack.explore=[exRoot()];workbench();render()}
  if(u){S.wb[S.wbc]=u.dataset.wv;try{if(!APP_BUILD)localStorage.setItem('brrWB',JSON.stringify(S.wb))}catch(_){}workbench();if(S.wbc==='search'){S.tab='search';S.stack.search=[{v:'search'}];render()}else if(S.wbc==='radio'){S.tab='radio';S.stack.radio=[{v:'radio',sub:'Latest'}];render()}else if(S.wbc==='sched'){S.smode='programs';exGo('Schedule')}else if(S.wbc==='explore'){S.tab='explore';S.stack.explore=[exRoot()];render()}else{if(cur().v!=='search'&&cur().v!=='home')S.tab='home';render(true)}}};
 /* panel controls */
 let THEME='system';try{const t=localStorage.getItem('brrTheme');if(t==='light'||t==='dark'||t==='system')THEME=t}catch(e){}
