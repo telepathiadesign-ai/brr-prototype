@@ -262,7 +262,8 @@ html.app .sheet.pl{max-height:min(calc(100% - 85px),calc(100% - env(safe-area-in
 .sbody.pl{padding:0 21px 64px;gap:0}.sbody.pl>*{flex:none}
 .pl .part{width:100%;aspect-ratio:1;border-radius:12px;object-fit:cover;display:block;margin-top:2px}.pl .part.v{aspect-ratio:16/9;background:#000}
 .pl .prow{display:flex;justify-content:space-between;align-items:center;height:18px;margin-top:14px;font-size:13px;line-height:18px;color:var(--mute);font-weight:500;letter-spacing:.2px}
-.pl .ptitle{display:block;margin-top:11px;font-size:18px;line-height:26px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl .ptitle{display:block;width:100%;text-align:left;margin-top:11px;font-size:18px;line-height:26px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl .ptitle:active,.pl .pshow:active{opacity:.55}.pl .pshow{display:block;width:100%;text-align:left;margin-top:4px;font-size:13px;line-height:18px;color:var(--mute);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pscrub{position:relative;height:28px;margin-top:18px;touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none}
 .pscrub .trk{position:absolute;left:0;right:0;top:10px;height:8px;border-radius:5px;background:var(--trk)}.pscrub .trk i{position:absolute;inset:0 auto 0 0;background:var(--acc);border-radius:5px}
 .pscrub .knob{position:absolute;top:3.5px;width:21px;height:21px;margin-left:-10.5px;border-radius:50%;background:#e8e8ee;border:2.5px solid var(--acc);box-sizing:border-box}
@@ -549,7 +550,7 @@ const radioB=c=>{
   const cnt={};EPS.forEach(e=>e.genres.forEach(g=>cnt[g]=(cnt[g]||0)+1));const top=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).slice(0,8);
   const list=EPS.filter(e=>!S.rg||e.genres.includes(S.rg));let last='';
   body=`<div class="chips" style="padding-bottom:10px">${['All'].concat(top).map(g=>`<button class="chip ${(S.rg||'All')===g?'on':''}" data-a="rg" data-g="${esc(g)}">${esc(g)}</button>`).join('')}</div>
-  ${S.rg?'':`<div class="sh" style="padding-top:8px"><h3>Continue listening</h3></div><div class="rail">${CONT.map(([id,f])=>{const e=ep(id);return `<button class="card" style="width:200px" data-a="resume" data-id="${id}" data-f="${f}"><div class="im" style="width:200px;height:112px"><img src="${img(e.img)}" alt=""><i style="position:absolute;left:0;bottom:0;height:4px;width:${f*100}%;background:var(--acc)"></i></div><div class="meta"><b>${esc(e.title)}</b><small style="text-transform:none">${Math.round(e.dur*(1-f)/60)} min left</small></div></button>`}).join('')}</div>`}
+  ${S.rg?'':`<div class="sh" style="padding-top:8px"><h3>Continue listening</h3></div><div class="rail">${CONT.map(([id,f])=>{const e=ep(id),pl=S.p.kind==='ep'&&sameMedia(S.p.id,id);return `<div class="card" role="button" tabindex="0" style="width:200px;cursor:pointer" data-a="ep" data-id="${id}"><div class="im" style="width:200px;height:112px"><img src="${img(e.img)}" alt="">${pl?`<span class="vbadge">${S.p.playing?'NOW PLAYING':'PAUSED'}</span>`:`<span class="bigbtn" role="button" tabindex="0" data-a="resume" data-id="${id}" data-f="${f}" aria-label="Resume ${esc(e.title)}" style="position:absolute;left:8px;bottom:12px;color:#e2e2e2">${ic('play')}</span>`}<i style="position:absolute;left:0;bottom:0;height:4px;width:${f*100}%;background:var(--acc)"></i></div><div class="meta"><b>${esc(e.title)}</b><small style="text-transform:none">${Math.round(e.dur*(1-f)/60)} min left</small></div></div>`}).join('')}</div>`}
   ${list.map(e=>{const h=e.date!==last?`<div class="dayh">${dlabel(e.date)}</div>`:'';last=e.date;return h+erow(e)}).join('')||'<div class="empty">No episodes in this genre yet.</div>'}`;
  }
  if(sub==='Shows'){
@@ -714,7 +715,7 @@ V.ep=c=>{
 /* notes per screen */
 const NOTES={
 home:['The live box is now 300px tall. Once scrolled past, it collapses into a sticky live bar (like WorldwideFM’s black listen strip) with play and a Schedule shortcut. Scroll the phone to see it.','Schedule stays directly under the live box.','Genres sit near the top as large chips; tapping one opens filtered results.','The old full-width slider is now the Black Rhino Picks rail: smaller cards that swipe left.','Events (2–3, chosen by the team) and Latest videos rails; video cards open their page, and the play button on the thumbnail plays straight away, matching episodes. The Events rail disappears when fewer than 2 are picked; try the control below.','The mini player and the bottom navigation float over the feed as separate cards, with content scrolling behind them. Solid surfaces, no blur, so it works the same on Android. The listen-back player is a slim bar (Rinse / NTS). Tap it to open the full player, where AirPlay, Cast and a “Join the chat” option for the live stream sit.'],
-radio:['Two versions of this tab are in the Component workbench below, under Radio: the current structure and a proposed one.','Open any show to see the new resident tabs.'],
+radio:['Two versions of this tab are in the Component workbench below, under Radio: the current structure and a proposed one.','Open any show to see the new resident tabs.','Continue listening cards open their episode page; the play button on the thumbnail resumes.'],
 schedule:['Rinse-style day strip pinned at the top, showing this week’s real schedule from the website; it opens on today. The continuous scroll is kept: tap a day to jump, and scrolling updates the selected day.','Large start times, end times dimmed, the ON AIR row plays straight from the list. Earlier shows fade and replays are tagged.','Tapping any row, past or upcoming, opens that show’s page; Back returns to the same place in the schedule.','Bookmarks set reminders, as now.','Two ways to show events in the schedule are in the Component workbench below, under Schedule.'],
 explore:['Four ways to organise this tab are in the Component workbench below, under Explore.','Video leaves the bottom bar. Explore holds Video, Events, Read and Schedule, with the same top menu style as Radio.','Video follows the Figma Video section: a featured slider on top, then media cards. Tapping a video opens the full player with a small Video / Audio switch under the grab handle. After you close it, the video keeps playing in the mini player, which is the only play control on the screen, and its card in the list is marked Now playing. Video cards open their page, and the play button on the thumbnail plays straight away, matching episodes.','Events lists the radio\'s own events. Read follows the Read template in the Figma file: tag filters and a mixed grid of cards (the web breadcrumb title is dropped). Tap a card to open the article.'],
 search:['Genres reshuffle every time Search opens, per the brief. Switch tabs and come back to see it.','Tapping a genre adds it as a removable chip inside the search field, and the field stays free to search within that genre (“Search in Dub”). Remove it with the x or Backspace.','Three search layouts are in the Component workbench below, under the Search tab: switch between them and type in the field to compare.'],
@@ -722,7 +723,7 @@ account:['Account is now the place for everything you saved: reminders, shows yo
 settings:['Reached from the cog on Account. Appearance (System / Light / Dark) is a real setting in the app; the Light/Dark control below acts as an override.'],
 show:['A new Events tab appears when the resident has uploaded events on the website. Toggle it with the control below.','Info is renamed Bio and shows the artist bio. It needs its own API field instead of the show description.'],
 article:['Article layout follows the Article template in the Figma file: title, hero image, tag with author and date, share and save, lead paragraph, sections with images and pull quotes, “Read more articles about” tags and “Explore other articles”.','The first article uses the real text and images from the file. Type sizes are scaled down a step from the web template to match the app.'],
-player:['The full player matches the shipped app: artwork, EPISODE label and date, title, scrubber, Save / back 30 / Play / forward 30 / Share, then the Tracklist. The brief does not change it.','Brief additions sit outside that layout: a small Video / Audio switch under the grab handle (for any media that has a video) and a row of small pills under the actions: Story, AirPlay, Cast, and Chat on the live player.','The Video / Audio switch shows for any media that has a video, whatever the entry point (Radio, Home, show page, episode page, search or Video). It opens on the mode of the entry point and keeps the playback position when switched.','Story share is also the first option inside Share.','Chat is still an open question for the client; the Chat pill is a placeholder.'],
+player:['The full player matches the shipped app: artwork, EPISODE label and date, title, scrubber, Save / back 30 / Play / forward 30 / Share, then the Tracklist. The title opens the episode page and the show line under it opens the show (for live, both open the live show). The brief does not change it.','Brief additions sit outside that layout: a small Video / Audio switch under the grab handle (for any media that has a video) and a row of small pills under the actions: Story, AirPlay, Cast, and Chat on the live player.','The Video / Audio switch shows for any media that has a video, whatever the entry point (Radio, Home, show page, episode page, search or Video). It opens on the mode of the entry point and keeps the playback position when switched.','Story share is also the first option inside Share.','Chat is still an open question for the client; the Chat pill is a placeholder.'],
 ep:['The show and episode covers share one action bar: the main action as a light pill on the left (Follow on a show, Play on an episode), secondary actions as dark round buttons on the right (Share; Save and Story). Share to Story stays visible on the image.','The sheet previews the Story card and lets the resident pick a 15 or 30 second music snippet.']
 };
 const COV=[
@@ -767,7 +768,7 @@ document.addEventListener('pointerdown',ev=>{
  const mv=m=>set(m.clientX),up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up)};
  addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);
 });
-document.addEventListener('keydown',ev=>{if(ev.target.id==='pscrub'&&(ev.key==='ArrowLeft'||ev.key==='ArrowRight')){ev.preventDefault();const e=ep(S.p.id);S.p.pos=Math.max(0,Math.min(e.dur,S.p.pos+(ev.key==='ArrowRight'?10:-10)));pUpd();mini()}});
+document.addEventListener('keydown',ev=>{if((ev.key==='Enter'||ev.key===' ')&&ev.target.getAttribute&&ev.target.getAttribute('role')==='button'&&ev.target.dataset.a){ev.preventDefault();ev.target.click();return}if(ev.target.id==='pscrub'&&(ev.key==='ArrowLeft'||ev.key==='ArrowRight')){ev.preventDefault();const e=ep(S.p.id);S.p.pos=Math.max(0,Math.min(e.dur,S.p.pos+(ev.key==='ArrowRight'?10:-10)));pUpd();mini()}});
 function refreshPlay(){
  document.querySelectorAll('[data-a=play]').forEach(b=>{const k=b.dataset.k;const on=isOn(k);b.innerHTML=ic(on?(k==='live'?'stop':'pause'):'play')+(b.classList.contains('cbtn')?(on?'Pause':'Play'):'');b.setAttribute('aria-label',on?'Stop':'Play')});
  if($('phone').classList.contains('sheeted')&&S.sheet==='player')playerSheet();
@@ -796,9 +797,10 @@ function playerSheet(){
  const hv=!live&&hasVideo(p.id),ve=hv&&!e.video?ep(VID_OF[p.id]):e,vid=hv&&S.vmode==='video';
  sb.innerHTML=`${hv?`<div class="pseg" role="group" aria-label="Playback">${['video','audio'].map(m=>`<button aria-pressed="${S.vmode===m}" data-a="vmode" data-m="${m}">${m==='video'?'Video':'Audio'}</button>`).join('')}</div>`:''}<img class="part${vid?' v':''}" src="${img(live?LIVE.img:vid?ve.img:(e.video&&EP_OF[p.id]?ep(EP_OF[p.id]):e).img)}" alt="">
  <div class="prow"><span>${live?'LIVE':e.video?'VIDEO':'EPISODE'}</span><span>${live?esc(LIVE.time):esc(e.date)}</span></div>
- <b class="ptitle">${esc(live?LIVE.title:e.title)}</b>
+ <button class="ptitle" data-a="pnav" data-t="${live?'show':'ep'}">${esc(live?LIVE.title:e.title)}</button>
+ <button class="pshow" data-a="pnav" data-t="show">${esc(show(live?LIVE.show:e.show).title)} ›</button>
  ${live?'':`<div class="pscrub" id="pscrub" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="${e.dur}" aria-valuenow="${Math.round(p.pos)}"><div class="trk"><i style="width:${pct}%"></i></div><b class="knob" style="left:${pct}%"></b></div><div class="ptimes"><span id="ptc">${t2(p.pos)}</span><span>${t2(e.dur)}</span></div>`}
- <div class="pacts" style="${live?'margin-top:78px':''}">
+ <div class="pacts" style="${live?'margin-top:56px':''}">
   ${live?`<button class="psave" style="${pos(5.9)}" data-a="toast" data-msg="Live shows can’t be saved. The episode appears in Radio once it’s archived." aria-label="Save">${ic('bm2')}</button>`:`<button class="psave" style="${pos(5.9)}" data-a="esave" data-id="${e.id}" aria-pressed="${S.sep.has(e.id)}" aria-label="Save episode">${ic('bm2')}</button>`}
   ${live?'':`<button style="${pos(28.9)}" data-a="skip" data-d="-30" aria-label="Back 30 seconds">${ic('b30')}</button>`}
   <button class="pp" style="${pos(48.9)}" data-a="play" data-k="${pkey()}" aria-label="${on?(live?'Stop':'Pause'):'Play'}">${ic(on?(live?'stop':'pause2'):'play')}</button>
@@ -849,6 +851,7 @@ document.addEventListener('click',ev=>{
  else if(a==='go'&&d.to==='schedule')push({v:'schedule'});
  else if(a==='back'){const st=S.stack[S.tab];if(st.length>1){st.pop();render()}}
  else if(a==='ep')push({v:'ep',id:d.id});
+ else if(a==='pnav'){const l=S.p.kind==='live',id=l?null:(ep(S.p.id).video?(EP_OF[S.p.id]||S.p.id):S.p.id),sid=l?LIVE.show:ep(S.p.id).show;closeSheet();d.t==='ep'&&!l?push({v:'ep',id}):push({v:'show',id:sid,t:'Episodes'})}
  else if(a==='vopen')push({v:'ep',id:EP_OF[d.id]||d.id});
  else if(a==='show')push({v:'show',id:d.id,t:'Episodes'});
  else if(a==='ptab'){cur().t=d.t;render(true)}
@@ -873,7 +876,7 @@ document.addEventListener('click',ev=>{
  else if(a==='rg'){S.rg=d.g==='All'?null:d.g;render(true)}
  else if(a==='rtype'){S.rtype=d.t;render(true)}
  else if(a==='rsort'){S.rsort=S.rsort==='az'?'recent':'az';render(true)}
- else if(a==='resume'){const e=ep(d.id);S.vmode=e.video?'video':'audio';S.p={kind:'ep',id:d.id,playing:true,pos:Math.round(e.dur*d.f)};mini();refreshPlay()}
+ else if(a==='resume'){const e=ep(d.id);S.vmode=e.video?'video':'audio';S.p={kind:'ep',id:d.id,playing:true,pos:Math.round(e.dur*d.f)};mini();refreshPlay();if(cur().v==='radio')render(true)}
  else if(a==='shuffle'){shuffleGenres();render(true)}
  else if(a==='smode'){S.smode=d.m;S.lastDay=null;cur().y=d.m==='events'?0:null;render()}
  else if(a==='day'){const h=$('dh'+d.i);if(!h){toast('No events on this day');return}const top=view.querySelector('.top').offsetHeight;view.scrollTo({top:h.offsetTop-top+2,behavior:'smooth'})}
