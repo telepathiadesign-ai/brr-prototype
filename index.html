@@ -354,10 +354,14 @@ html.app{height:calc(100% + env(safe-area-inset-top));min-height:calc(100% + env
 html.app body{height:100%;min-height:var(--appH,100%);overflow:hidden}
 #dbg{position:fixed;top:calc(env(safe-area-inset-top) + 4px);left:50%;transform:translateX(-50%);z-index:99999;background:rgba(0,0,0,.85);color:#7CFC9A;font:10px/1.4 ui-monospace,monospace;padding:6px 8px;border-radius:8px;white-space:pre;display:none}#dbg.on{display:block}
 html.app .stage{display:block;padding:0}
+html.app .phone::after{height:calc(130px + env(safe-area-inset-bottom)*.6)}
 html.app .pwrap{position:fixed;top:0;left:0;right:0;width:auto!important;height:var(--appH,100%)!important}
 html.app .phone{width:100%;height:100%;border-radius:0;box-shadow:none;transform:none!important;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html.app .island{display:none}
-html.app .phone{--nav-b:calc(6px + env(safe-area-inset-bottom)*.7)}
+html.app .tabs{bottom:calc(14px + env(safe-area-inset-bottom)*.6)}
+html.app .mini{bottom:calc(82px + env(safe-area-inset-bottom)*.6)}
+html.app .toast{bottom:calc(156px + env(safe-area-inset-bottom)*.6)}
+html.app .view{padding-bottom:calc(164px + env(safe-area-inset-bottom)*.6)}
 .themeseg{display:flex;gap:4px;padding:4px;margin:0 16px;border-radius:12px;background:var(--surf)}.themeseg button{flex:1;min-height:44px;border-radius:9px;font-size:14px;color:var(--mute)}.themeseg button[aria-checked=true]{background:var(--ink);color:var(--bg);font-weight:700}
 html.app .sbar{height:max(env(safe-area-inset-top),12px);padding:0}html.app .sbar>*{display:none}
 html.app .sheet{padding-bottom:env(safe-area-inset-bottom);max-height:min(94%,calc(100% - env(safe-area-inset-top) - 8px))}
@@ -374,19 +378,14 @@ html.app.tools .panel{display:flex;position:fixed;inset:0;z-index:50;overflow-y:
 @media (max-width:640px){.stage{grid-template-columns:minmax(0,1fr);justify-items:center}.pwrap{position:static}.panel{width:100%;max-width:520px}}
 
 /* ===== Figma component alignment (tokens and variants from the client's file) ===== */
-.phone,.pv{--nav-b:18px}
 .phone[data-mode=light],.pv[data-mode=light]{--bg:#bbb;--head:#d7d7d7;--card:#d4d4d4;--surf:#e2e2e2;--line:#a9a9a9;--tag:#e0e0e0;--tagink:#666;--trk:#666;--nav:#d7d7d7;--navink:#666;--field:#fff;--fieldline:#d9d9d9}
 .phone[data-mode=dark],.pv[data-mode=dark]{--head:#0b0b0b;--card:#1b1b1b;--tag:#262626;--tagink:#a8a8a8;--nav:#1b1b1b;--navink:#999;--field:#171717;--fieldline:#333}
 button:disabled,[aria-disabled=true]{opacity:.4;cursor:default;pointer-events:none}
 .sbar,.top,.ptabs{background:var(--head)}
-/* Navbar + Nav button */
-.tabs{left:0;right:0;bottom:0;height:calc(68px + var(--nav-b));padding:3px 8px var(--nav-b);gap:0;align-items:flex-start;border-radius:0;border:0;border-top:1px solid var(--line);background:var(--nav);box-shadow:none}
-.tab{height:64px;gap:9px;border-radius:12px;font-size:14px;line-height:16px;color:var(--navink)}
+/* Navbar + Nav button: floating bar (user decision); Figma icons, type, colours and active state */
+.tab{font-size:14px;line-height:16px;color:var(--navink)}
 .tab[aria-current=page]{background:none;color:var(--ink);font-weight:700}
-.phone::after{display:none}
-/* Mobile Player */
-.mini,.phone[data-mode=light] .mini{left:0;right:0;bottom:calc(68px + var(--nav-b));height:60px;border:0;border-radius:0;background:var(--surf);box-shadow:none;gap:0;padding:0 0 4px;align-items:stretch}
-.phone[data-mode=dark] .mini{background:#1f1f1f}
+/* Mobile Player: floating (user decision); Figma contents */
 .mini>img{width:56px;height:56px;border-radius:0 6px 6px 0;flex:none}
 .mini>.ib{width:56px;height:56px;border-radius:8px}.mini>.ib .ic{width:36px;height:36px}
 .mini .t{gap:4px;justify-content:center;padding-right:8px}
@@ -397,8 +396,7 @@ button:disabled,[aria-disabled=true]{opacity:.4;cursor:default;pointer-events:no
 .mini .side .ib{width:32px;height:32px}.mini .side .ic{width:24px;height:24px}
 .mini .side .sc{width:28px;height:13px;margin-top:5px;fill:var(--navink)}
 .mini .prog,.scrub::before{height:4px}.mini .prog{border-radius:0 20px 20px 0}
-.view{padding-bottom:calc(68px + var(--nav-b) + 72px)}
-.toast{bottom:calc(68px + var(--nav-b) + 72px);border-radius:6px}
+.toast{border-radius:6px}
 /* Icon_button */
 .ib{width:48px;height:48px;border-radius:6px}
 .ib:active,.pacts button:active,.cbtn.icon:active{background:#666;color:#e2e2e2}
@@ -936,11 +934,13 @@ function wire(hid,did,key){
  hero.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();go((S[key]||0)+(e.key==='ArrowRight'?1:-1))}});
  hero.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&!e.target.closest('button')){const sx=e.clientX;addEventListener('pointerup',u=>{const dx=u.clientX-sx;if(Math.abs(dx)>40)go((S[key]||0)+(dx<0?1:-1))},{once:true})}});
 }
+// SoundCloud mark hidden: pending confirmation that the app streams from SoundCloud.
+const SHOW_SC=false;
 const SC='<svg class="sc" viewBox="0 0 80 36" aria-hidden="true"><path d="M80 25.31C79.66 31.33 74.66 36.02 68.66 35.94L41.4 35.94C40.15 35.92 39.14 34.91 39.14 33.65L39.14 4.15C39.09 3.11 39.69 2.16 40.64 1.75C40.64 1.75 43.15 0 48.43 0C51.65 0 54.82 0.87 57.59 2.53C61.96 5.12 65.06 9.43 66.13 14.41C67.07 14.15 68.04 14.01 69.02 14.02C75.05 13.98 79.96 18.86 80 24.92C80 25.05 80 25.18 80 25.31ZM35.73 6.02C35.79 5.53 35.44 5.09 34.95 5.03C34.46 4.98 34.02 5.33 33.97 5.82C33.96 5.89 33.96 5.95 33.97 6.02C33.22 15.94 32.65 25.23 33.97 35.12C34.02 35.61 34.46 35.96 34.95 35.91C35.36 35.86 35.69 35.53 35.73 35.12C37.15 25.15 36.55 16.02 35.73 6.02ZM30.23 9.45C30.17 8.94 29.71 8.57 29.2 8.62C28.77 8.67 28.43 9.01 28.38 9.45C27.39 17.98 27.39 26.6 28.38 35.13C28.46 35.64 28.93 35.99 29.44 35.91C29.84 35.85 30.16 35.53 30.22 35.13C31.32 26.61 31.32 17.97 30.23 9.45ZM24.69 8.58C24.64 8.08 24.19 7.73 23.7 7.78C23.28 7.83 22.95 8.16 22.91 8.58C22.07 17.63 21.64 26.08 22.91 35.11C22.91 35.6 23.31 36 23.79 36C24.28 36 24.68 35.6 24.68 35.11C25.99 25.96 25.59 17.75 24.69 8.58ZM19.18 11.16C19.18 10.65 18.77 10.24 18.27 10.24C17.76 10.24 17.35 10.66 17.35 11.16C16.33 19.12 16.33 27.18 17.35 35.14C17.4 35.64 17.85 36 18.35 35.95C18.77 35.9 19.11 35.57 19.15 35.14C20.26 27.19 20.27 19.12 19.18 11.16ZM13.63 17.16C13.63 16.66 13.22 16.25 12.72 16.25C12.22 16.25 11.81 16.65 11.81 17.16C10.5 23.34 11.12 28.95 11.87 35.21C11.94 35.68 12.38 36 12.86 35.93C13.22 35.87 13.51 35.58 13.57 35.21C14.39 28.87 15.02 23.38 13.63 17.16ZM8.11 16.21C8.06 15.7 7.59 15.32 7.08 15.38C6.64 15.42 6.29 15.77 6.24 16.21C5.08 22.52 5.47 28.08 6.28 34.37C6.36 35.32 7.97 35.31 8.08 34.37C8.98 27.98 9.39 22.58 8.11 16.21ZM2.54 19.3C2.49 18.78 2.02 18.41 1.51 18.47C1.07 18.51 0.72 18.86 0.67 19.3C-0.39 23.54 -0.06 27.05 0.75 31.29C0.8 31.77 1.23 32.12 1.72 32.07C2.12 32.02 2.44 31.7 2.49 31.29C3.43 26.96 3.89 23.53 2.54 19.3Z"/></svg>';
 function mini(){
  const p=S.p,live=p.kind==='live',e=live?null:ep(p.id);
  const pct=live?100:(p.pos/e.dur*100);
- $('mini').innerHTML=`${live?'':`<div class="scrub" id="scrub" role="slider" aria-label="Seek" tabindex="0"><i class="prog" style="width:${pct}%"></i></div>`}<img src="${img(live?LIVE.img:e.img)}" alt="">${pbtn(pkey(),'ib',live?'stop':'pause')}<button class="t" data-a="player" style="text-align:left"><b>${live?'<span class="pill" style="margin-right:6px"><i class="dot"></i>LIVE</span>':''}${esc(live?LIVE.title:e.title)}</b>${live?`<small>${LIVE.time}</small>`:`<small class="tc"><span>${t2(p.pos)}</span><span>${t2(e.dur)}</span></small>`}</button><div class="side"><button class="ib" data-a="player" aria-label="Open player">${ic('up')}</button>${SC}</div>`;
+ $('mini').innerHTML=`${live?'':`<div class="scrub" id="scrub" role="slider" aria-label="Seek" tabindex="0"><i class="prog" style="width:${pct}%"></i></div>`}<img src="${img(live?LIVE.img:e.img)}" alt="">${pbtn(pkey(),'ib',live?'stop':'pause')}<button class="t" data-a="player" style="text-align:left"><b>${live?'<span class="pill" style="margin-right:6px"><i class="dot"></i>LIVE</span>':''}${esc(live?LIVE.title:e.title)}</b>${live?`<small>${LIVE.time}</small>`:`<small class="tc"><span>${t2(p.pos)}</span><span>${t2(e.dur)}</span></small>`}</button><div class="side"><button class="ib" data-a="player" aria-label="Open player">${ic('up')}</button>${SHOW_SC?SC:''}</div>`;
 }
 document.addEventListener('pointerdown',ev=>{
  const sc=ev.target.closest('#scrub');if(!sc||S.p.kind==='live')return;ev.preventDefault();
