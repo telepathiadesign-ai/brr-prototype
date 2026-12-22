@@ -357,13 +357,9 @@ html.app .stage{display:block;padding:0}
 html.app .pwrap{position:fixed;top:0;left:0;right:0;width:auto!important;height:var(--appH,100%)!important}
 html.app .phone{width:100%;height:100%;border-radius:0;box-shadow:none;transform:none!important;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html.app .island{display:none}
-html.app .phone::after{height:calc(130px + env(safe-area-inset-bottom)*.6)}
+html.app .phone{--nav-b:calc(6px + env(safe-area-inset-bottom)*.7)}
 .themeseg{display:flex;gap:4px;padding:4px;margin:0 16px;border-radius:12px;background:var(--surf)}.themeseg button{flex:1;min-height:44px;border-radius:9px;font-size:14px;color:var(--mute)}.themeseg button[aria-checked=true]{background:var(--ink);color:var(--bg);font-weight:700}
 html.app .sbar{height:max(env(safe-area-inset-top),12px);padding:0}html.app .sbar>*{display:none}
-html.app .tabs{bottom:calc(14px + env(safe-area-inset-bottom)*.6)}
-html.app .mini{bottom:calc(82px + env(safe-area-inset-bottom)*.6)}
-html.app .toast{bottom:calc(156px + env(safe-area-inset-bottom)*.6)}
-html.app .view{padding-bottom:calc(164px + env(safe-area-inset-bottom)*.6)}
 html.app .sheet{padding-bottom:env(safe-area-inset-bottom);max-height:min(94%,calc(100% - env(safe-area-inset-top) - 8px))}
 html.app .panel{display:none}
 html.appbuild .panel{display:none!important}
@@ -376,6 +372,140 @@ html.app.tools .panel{display:flex;position:fixed;inset:0;z-index:50;overflow-y:
 .appbar button+button{background:none;color:var(--pi);border:1px solid var(--pl)}
 .appgo{width:100%;margin-top:12px;flex:none}html.app .appgo{display:none}
 @media (max-width:640px){.stage{grid-template-columns:minmax(0,1fr);justify-items:center}.pwrap{position:static}.panel{width:100%;max-width:520px}}
+
+/* ===== Figma component alignment (tokens and variants from the client's file) ===== */
+.phone,.pv{--nav-b:18px}
+.phone[data-mode=light],.pv[data-mode=light]{--bg:#bbb;--head:#d7d7d7;--card:#d4d4d4;--surf:#e2e2e2;--line:#a9a9a9;--tag:#e0e0e0;--tagink:#666;--trk:#666;--nav:#d7d7d7;--navink:#666;--field:#fff;--fieldline:#d9d9d9}
+.phone[data-mode=dark],.pv[data-mode=dark]{--head:#0b0b0b;--card:#1b1b1b;--tag:#262626;--tagink:#a8a8a8;--nav:#1b1b1b;--navink:#999;--field:#171717;--fieldline:#333}
+button:disabled,[aria-disabled=true]{opacity:.4;cursor:default;pointer-events:none}
+.sbar,.top,.ptabs{background:var(--head)}
+/* Navbar + Nav button */
+.tabs{left:0;right:0;bottom:0;height:calc(68px + var(--nav-b));padding:3px 8px var(--nav-b);gap:0;align-items:flex-start;border-radius:0;border:0;border-top:1px solid var(--line);background:var(--nav);box-shadow:none}
+.tab{height:64px;gap:9px;border-radius:12px;font-size:14px;line-height:16px;color:var(--navink)}
+.tab[aria-current=page]{background:none;color:var(--ink);font-weight:700}
+.phone::after{display:none}
+/* Mobile Player */
+.mini,.phone[data-mode=light] .mini{left:0;right:0;bottom:calc(68px + var(--nav-b));height:60px;border:0;border-radius:0;background:var(--surf);box-shadow:none;gap:0;padding:0 0 4px;align-items:stretch}
+.phone[data-mode=dark] .mini{background:#1f1f1f}
+.mini>img{width:56px;height:56px;border-radius:0 6px 6px 0;flex:none}
+.mini>.ib{width:56px;height:56px;border-radius:8px}.mini>.ib .ic{width:36px;height:36px}
+.mini .t{gap:4px;justify-content:center;padding-right:8px}
+.mini .t b{font-size:16px;line-height:19px}
+.mini .t small{font-size:14px;line-height:14px;color:var(--ink);font-weight:400;display:flex;justify-content:space-between;gap:8px}
+.mini .t small.tc{font-size:10px;font-weight:700;line-height:14px}
+.mini .side{width:40px;flex:none;display:flex;flex-direction:column;align-items:center}
+.mini .side .ib{width:32px;height:32px}.mini .side .ic{width:24px;height:24px}
+.mini .side .sc{width:28px;height:13px;margin-top:5px;fill:var(--navink)}
+.mini .prog,.scrub::before{height:4px}.mini .prog{border-radius:0 20px 20px 0}
+.view{padding-bottom:calc(68px + var(--nav-b) + 72px)}
+.toast{bottom:calc(68px + var(--nav-b) + 72px);border-radius:6px}
+/* Icon_button */
+.ib{width:48px;height:48px;border-radius:6px}
+.ib:active,.pacts button:active,.cbtn.icon:active{background:#666;color:#e2e2e2}
+.slot .ib .ic{width:32px;height:32px}
+.rplay{width:48px;height:48px;border-radius:6px;background:none;color:var(--ink)}.rplay .ic{width:32px;height:32px}
+.bigbtn{width:56px;height:56px;border-radius:8px;background:none}.bigbtn .ic{width:36px;height:36px}
+/* Label Button */
+.prim,.sec2{border-radius:6px;height:48px;font-size:20px;font-weight:500;padding:0 12px}
+.prim{color:#e2e2e2}.sec2{background:var(--card)}
+.lbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:24px;padding:5px 10px;border-radius:6px;font-size:12px;line-height:14px;font-weight:500;text-transform:uppercase;background:var(--surf);color:var(--ink);white-space:nowrap}
+.lbtn.black{background:#0b0b0b;color:#e2e2e2}.lbtn.color{background:#9747ff;color:#e2e2e2!important}
+.sh h3{font-size:22px;line-height:1.15}
+.sh button,.sh .schedlink{font-size:14px;font-weight:500;text-transform:uppercase;color:var(--acc)!important;white-space:nowrap}
+.sh{align-items:center;gap:10px}
+/* Tabs */
+.seg{gap:0;padding:8px;border-bottom:1px solid var(--line)}
+.seg button{height:32px;min-height:32px;padding:0 8px;flex:1 0 auto;border-radius:6px;font-size:14px;font-weight:700;color:var(--ink)}
+.seg button[aria-selected=true]{background:var(--ink);color:var(--head)}
+.ptabs{gap:0;padding:8px}
+.ptabs button{height:32px;min-height:32px;padding:0;border-radius:6px;font-size:14px;font-weight:700;color:var(--ink)}
+.ptabs button[aria-selected=true]{color:#e2e2e2}
+/* Genre_Tag / filter chips */
+.chip{height:36px;padding:0 12px;border-radius:6px;background:var(--tag);color:var(--tagink);font-size:12px;font-weight:500;text-transform:uppercase}
+.chip.on{background:#9747ff;color:#e2e2e2}
+.tag,.rp{font-size:12px;line-height:14px;padding:3px 6px;border:0;border-radius:3px;background:var(--tag);color:var(--tagink);font-weight:700;text-transform:uppercase}
+.rp{font-size:10px;padding:0 4px;vertical-align:1px}
+.fchip{border-radius:6px;text-transform:uppercase;font-size:12px;font-weight:500}
+/* Media Cards, variant 1 */
+.list{padding-left:8px;padding-right:8px}
+.ep{background:var(--card);border-radius:12px;padding:12px;gap:16px;overflow:visible}
+.ep>button{gap:16px}
+.ep .im{height:auto;aspect-ratio:353/235;border-radius:6px;overflow:hidden;width:100%;flex:none}
+.xmix .ep>.im{height:auto!important}
+.ep .meta{padding:0;gap:6px;width:100%}
+.meta small,.ep .meta small{font-size:12px;line-height:14px;color:var(--tagink);font-weight:500}
+.ep .meta>small:first-child{margin-bottom:6px}
+.ep .meta b{font-size:16px;line-height:19px;font-weight:700}
+.ep .meta .tags{gap:8px;margin-top:6px}
+.ep .im .bigbtn{position:absolute;left:10px;bottom:10px;color:#e2e2e2;z-index:1}
+.ep .im .dur{bottom:10px;right:10px}
+.ep .im:has(.bigbtn)::after{content:"";position:absolute;left:0;right:0;bottom:0;height:80px;background:linear-gradient(0deg,rgba(11,11,11,.7),transparent);pointer-events:none}
+/* Media Cards, variant 2 (rails) and article types */
+.rail>.card,.rail>.vcard,.rail>.ecard,.rcard{background:var(--card);border-radius:6px;overflow:hidden}
+.rail>.card .im,.rail>.vcard .im,.rail>.ecard .im{border-radius:6px 6px 0 0}
+.rail .meta{padding:12px 8px 14px;gap:6px}
+.rail .meta b{font-size:16px;line-height:19px}
+.date{color:var(--tagink)!important}
+.rcard{border-radius:12px;padding:18px;gap:12px}
+.rgrid .rcard{padding:12px}
+.rcard img{border-radius:6px}
+.rcard b{font-size:18px;line-height:1.17}.rgrid .rcard b{font-size:15px}
+.rcard[class*=at-]{color:#0b0b0b}.rcard[class*=at-] small{color:#0b0b0b!important;font-weight:400!important}
+.rcard.at-review{background:#f8cffc}.rcard.at-interview{background:#ebc64c}.rcard.at-cover{background:#c8ebc6}
+.phone .rail>.rcard.at-review{background:#f8cffc}.phone .rail>.rcard.at-interview{background:#ebc64c}.phone .rail>.rcard.at-cover{background:#c8ebc6}
+.lcard,.upc,.xair,.ncard,.xtile{border-radius:12px}.lcard,.upc,.xair{background:var(--card)}
+.evrow{background:var(--surf);border-radius:6px}
+/* Schedule list item */
+.slot,.slot[style]{margin:0 8px!important;padding:4px;gap:8px;border:0;border-radius:6px;min-height:80px}
+.slot img{width:70px;height:70px;border-radius:6px}
+.slotb{gap:8px}
+.slot .t{gap:2px}.slot .t b,.slot .t b[style]{font-size:16px!important;line-height:19px}
+.slot .tm,.slot .tm[style]{font-size:12px!important;font-weight:400;line-height:16px;text-transform:uppercase}
+.slot .tm>span:not(.rp){color:inherit}.slot .tm>span:not(.rp)::before{content:"- "}
+.slot:has(.onair){background:var(--surf)}.slot:has(.onair) .t b{color:var(--acc)}.slot:has(.onair) .tm{font-weight:500}
+.onair{border:0;border-radius:3px;background:#9747ff;color:#e2e2e2;padding:3px 6px;font-size:12px;line-height:14px;font-weight:500;text-transform:uppercase}
+.onair i{display:none}
+.bm[aria-pressed=true]{color:#9747ff}
+.tz{font-size:14px;line-height:18px;font-weight:700;padding:8px 16px}
+.dayh{margin:8px 8px 6px;padding:16px;background:var(--surf);border-radius:2px;font-size:16px}
+.day{border-radius:6px}
+/* Search */
+.stitle{display:block;margin:0;padding:12px 16px 4px;font-size:22px;line-height:25px}
+.sfield{background:var(--field);border:1px solid var(--fieldline);border-radius:12px;height:48px;margin:8px 16px 4px;padding:0 12px}
+.sfield:focus-within{border-color:#9747ff}
+.sfield input{font-weight:500;font-size:16px;caret-color:#9747ff}
+.sfield input::placeholder{font-size:14px;color:var(--mute)}
+.sfield .ib{width:32px;height:32px;margin:0}
+.sfield .scancel{display:none}.sfield:focus-within .scancel{display:inline-flex}
+.empty.nores{padding:96px 32px;color:var(--ink)}.nores b{display:block;font-size:22px;line-height:1.2;margin-bottom:12px}
+/* detail pages: cover actions, show card, tracklist card */
+.cbtn{height:48px;min-width:48px;border-radius:6px}
+.cbtn.icon{width:48px;background:none;border-radius:8px}.cbtn.icon .ic{width:32px;height:32px}
+.cbtn.pri{font-size:16px;font-weight:500}
+.showcard{display:flex;gap:8px;padding:16px;background:var(--head);border-radius:12px;margin:0 -8px}
+.phone[data-mode=dark] .showcard{background:var(--card)}
+.showcard>button{flex:none}.showcard img{width:80px;height:80px;border-radius:6px;object-fit:cover;display:block}
+.showcard>div{flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+.showcard .nm{text-align:left;font-size:18px;line-height:21px;font-weight:700}
+.showcard .bts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tcard{background:var(--head);border-radius:12px;padding:18px;margin:0 -8px;display:flex;flex-direction:column;gap:9px}
+.phone[data-mode=dark] .tcard{background:var(--card)}
+.tcard>b{font-size:28px;line-height:32px}
+.tcard .track{border:0;padding:0;gap:6px}.tcard .track span{color:var(--ink)}
+/* player */
+.sheet.pl,.phone[data-mode=dark] .sheet.pl{background:var(--surf)}
+.pl .ptimes{font-size:10px;font-weight:700}
+.pl .pshow{font-size:14px;color:var(--ink);font-weight:400}
+.pseg{border-radius:6px;background:var(--card);height:36px}.pseg button{border-radius:6px;font-size:14px;font-weight:500}
+.pseg button[aria-pressed=true]{background:#0b0b0b;color:#e2e2e2}.phone[data-mode=dark] .pseg button[aria-pressed=true]{background:var(--ink);color:#0b0b0b}
+.ppill{height:34px;border-radius:6px;background:var(--card);font-weight:500}
+.ptl{background:var(--card)}
+.pacts button{border-radius:8px}
+.li{border-radius:6px}
+.ep>.ib{top:178px!important;right:22px!important;width:56px;height:56px;border-radius:8px;background:none!important}.ep>.ib .ic{width:36px;height:36px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
+.tog,.tog button{border-radius:6px}
+.top+.chips{padding-top:10px}
+.themeseg,.themeseg button,.switcher,.switcher button{border-radius:6px}
 </style>
 </head>
 <body>
@@ -573,7 +703,7 @@ V.home=()=>{
  <div class="sec"><div class="sh"><h3>Browse by genre</h3><button data-a="genres">All genres</button></div>
   <div class="chips">${GHOME.map((g,i)=>gtile(g,i)).join('')}</div></div>
  <div class="sec"><div class="sh"><h3>Black Rhino Picks</h3><button data-a="radio">See all</button></div>
-  <div class="rail">${PICKS.map(id=>{const e=ep(id);return `<button class="card" data-a="ep" data-id="${e.id}"><div class="im"><img src="${img(e.img)}" alt=""><span class="ov">${esc(e.title)}</span></div><div class="meta"><small>${e.date} · ${esc(show(e.show).title)}</small></div></button>`}).join('')}</div></div>
+  <div class="rail">${PICKS.map(id=>{const e=ep(id);return `<button class="card" data-a="ep" data-id="${e.id}"><div class="im"><img src="${img(e.img)}" alt=""></div><div class="meta"><small>${e.date} · ${esc(show(e.show).title)}</small><b>${esc(e.title)}</b></div></button>`}).join('')}</div></div>
  ${evs.length>=2?`<div class="sec"><div class="sh"><h3>Events</h3><button data-a="explore" data-sub="Events">See all</button></div>
   <div class="rail">${evs.map(e=>`<button class="ecard" data-a="evt" data-ei="${EVENTS.indexOf(e)}"><div class="im"><img src="${img(e.img)}" alt=""></div><div class="meta"><small class="date">${e.d} · ${esc(e.v)}</small><b>${esc(e.t)}</b></div></button>`).join('')}</div></div>`
   :`<div class="sec"><p class="ecount">Events rail hidden: ${evs.length} event${evs.length===1?'':'s'} picked, needs at least 2.</p></div>`}
@@ -583,7 +713,7 @@ V.home=()=>{
   <div class="rail">${EPS.slice(0,5).map(e=>`<button class="card" style="width:160px" data-a="ep" data-id="${e.id}"><div class="im" style="width:160px;height:160px"><img src="${img(e.img)}" alt=""></div><div class="meta"><small>${e.date}</small><b>${esc(e.title)}</b></div></button>`).join('')}</div></div>
  <div style="height:28px"></div>`;
 };
-const epList=list=>`<div class="list" style="gap:10px">${list.map(e=>`<button class="ep" data-a="ep" data-id="${e.id}"><div class="im"><img src="${img(e.img)}" alt=""></div><div class="meta"><small style="display:flex;justify-content:space-between"><span>Episode</span><span>${e.date}</span></small><b>${esc(e.title)}</b><div class="tags">${e.genres.map(g=>`<span class="tag">${esc(g)}</span>`).join('')}</div></div></button>`).join('')}</div>`;
+const epList=list=>`<div class="list" style="gap:10px">${list.map(e=>`<button class="ep" data-a="ep" data-id="${e.id}"><div class="im"><img src="${img(e.img)}" alt=""><span class="bigbtn" role="button" tabindex="0" data-a="play" data-k="${e.id}" data-pk="${e.id}" data-pt="${esc(e.title)}" aria-label="${plab(e.id)} ${esc(e.title)}">${ic(pic(e.id))}</span></div><div class="meta"><small style="display:flex;justify-content:space-between"><span>Episode</span><span>${e.date}</span></small><b>${esc(e.title)}</b><div class="tags">${e.genres.map(g=>`<span class="tag">${esc(g)}</span>`).join('')}</div></div></button>`).join('')}</div>`;
 const COLL=[['Rain',49],['Two Wrongs',41],['A walk through the city',66],['Music for rainbows',21],['Sound System',74]].map(([t,n])=>[t,n,R('col:'+t,'courtyard'),COLX[t]||'']);
 const STYPE={'black-rhino-x-radio-alhara':'Series','swagboywozzy':'Specials','vanta':'Specials'};
 const stype=x=>STYPE[x.id]||'Shows';
@@ -627,7 +757,8 @@ const exGo=(sub,x)=>{const m=S.wb.explore;S.tab='explore';
  else S.stack.explore=[{v:'explore',sub,...x}];
  S.lastDay=null;render()};
 const exSh=(t,sub,n)=>`<div class="sh" style="padding-top:20px"><h3>${t}</h3><button data-a="exsee" data-sub="${sub}">${n||'See all'}</button></div>`;
-const rcS=x=>`<button class="rcard" style="width:230px" data-a="article" data-id="${x.id}"><img src="${img(x.img)}" alt="" style="aspect-ratio:233/164"><small style="font-size:10px;color:var(--mute);text-transform:uppercase;font-weight:500">${x.tag} · ${x.date}</small><b>${esc(x.t)}</b></button>`;
+const atc=a=>a.tag==='Cover story'?'at-cover':a.tag==='Photos'?'at-review':'at-interview';
+const rcS=x=>`<button class="rcard ${atc(x)}" style="width:230px" data-a="article" data-id="${x.id}"><img src="${img(x.img)}" alt="" style="aspect-ratio:233/164"><small style="font-size:10px;color:var(--mute);text-transform:uppercase;font-weight:500">${x.tag} · ${x.date}</small><b>${esc(x.t)}</b></button>`;
 const exOnAir=()=>`<div class="list" style="gap:6px;padding-top:6px"><div class="li">${pbtn('live','ib')}<div class="t"><small><span class="pill"><i class="dot"></i>ON AIR</span> · ${LIVE.time}</small><b>${esc(LIVE.title)}</b></div></div>${NEXT.map(n=>`<button class="li" data-a="exsee" data-sub="Schedule" style="min-height:52px;padding-left:14px"><div class="t"><small>${n.k} · ${n.time}</small><b>${esc(n.title)}</b></div></button>`).join('')}</div>`;
 const exRails=()=>`${exSh('Upcoming events','Events')}<div class="rail">${EVENTS.map(e=>`<button class="ecard" data-a="evt" data-ei="${EVENTS.indexOf(e)}"><div class="im"><img src="${img(e.img)}" alt=""></div><div class="meta"><small class="date">${e.d} · ${esc(e.v)}</small><b>${esc(e.t)}</b></div></button>`).join('')}</div>
  ${exSh('Latest videos','Video')}<div class="rail">${VIDEOS.slice(0,5).map(v=>`<button class="vcard" data-a="vopen" data-id="${v.id}"><div class="im"><img src="${img(v.img)}" alt="">${vp(v)}<span class="dur">${v.d}</span></div><div class="meta"><b>${esc(v.t)}</b></div></button>`).join('')}</div>
@@ -637,7 +768,7 @@ const exBody=c=>{
  if(sub==='Video')body=`${`<div class="herowrap"><div class="hero" id="vhero" tabindex="0" aria-label="Featured videos">${VIDEOS.slice(0,3).map(v=>`<div class="slide" style="height:262px" data-a="vopen" data-id="${v.id}"><img src="${img(v.img)}" alt=""><div><span class="pill">FEATURED VIDEO</span><h2>${esc(v.t)}</h2></div><div class="row"><button class="bigbtn" data-a="video" data-id="${v.id}" data-pk="${v.id}" data-pt="${esc(v.t)}" aria-label="${plab(v.id)} ${esc(v.t)}">${ic(pic(v.id))}</button></div></div>`).join('')}</div><div class="dots" id="vdots">${[0,1,2].map(i=>`<button data-a="slide" data-h="vhero" data-i="${i}" aria-label="Slide ${i+1} of 3" aria-current="${i===(S.vslide||0)}"><i></i></button>`).join('')}</div></div>`}<div class="sh" style="padding-top:18px"><h3>More videos</h3></div><div class="list" style="gap:8px">${VIDEOS.slice(3).map(mcard).join('')}</div>`;
  if(sub==='Events')body=`<div class="list" style="gap:12px;padding-top:4px">${EVENTS.map(evCard).join('')}</div><div class="sh" style="padding-top:18px"><h3>Past events</h3></div><div class="list">${PASTEV.map(([t,d,v])=>`<div class="li" style="min-height:56px;padding-left:14px"><div class="t"><small>${d} · ${esc(v)}</small><b style="white-space:normal">${esc(t)}</b></div></div>`).join('')}</div>`;
  if(sub==='Read'){const tg=c.tag||'All';const rs=READ.filter(r=>tg==='All'||r.tag===tg);
-  const rc=(a,cls,h)=>`<button class="rcard ${cls}" data-a="article" data-id="${a.id}"><img src="${img(a.img)}" alt="" style="aspect-ratio:${h}"><small style="display:flex;justify-content:space-between;font-size:10px;color:var(--mute);text-transform:uppercase;font-weight:500"><span>${a.tag}</span><span>${a.date}</span></small><b>${esc(a.t)}</b></button>`;
+  const rc=(a,cls,h)=>`<button class="rcard ${cls} ${atc(a)}" data-a="article" data-id="${a.id}"><img src="${img(a.img)}" alt="" style="aspect-ratio:${h}"><small style="display:flex;justify-content:space-between;font-size:10px;color:var(--mute);text-transform:uppercase;font-weight:500"><span>${a.tag}</span><span>${a.date}</span></small><b>${esc(a.t)}</b></button>`;
   body=`<div class="chips" style="padding-top:6px;padding-bottom:12px">${['All','Cover story','Photos','Feature'].map(t=>`<button class="chip ${t===tg?'on':''}" data-a="rtag" data-t="${t}">${t}</button>`).join('')}</div>
   ${rs.length?`<div style="padding:0 10px 10px">${rc(rs[0],'big','1')}</div><div class="rgrid">${rs.slice(1,5).map((a,i)=>rc(a,'',i%3===0?'16/9':'1')).join('')}</div>${rs[5]?`<div style="padding:10px">${rc(rs[5],'big','16/9')}</div>`:''}`:`<div class="empty">No articles with this tag yet.</div>`}`}
  if(sub==='Schedule')body=schedule();
@@ -646,7 +777,7 @@ const exBody=c=>{
   body=`<div class="back" style="padding-left:16px;font-size:22px"><span>Explore</span></div><div class="xgrid">${tl('Video','Video',VIDEOS.length+' sessions',VIDEOS[0].img)}${tl('Events','Events',EVENTS.length+' upcoming',EVENTS[0].img)}${tl('Read','Read',READ.length+' stories',READ[0].img)}${tl('Schedule','Schedule','On air: '+esc(LIVE.title),LIVE.img)}</div>
   <div class="sh" style="padding-top:22px"><h3>New this week</h3></div><div class="list" style="gap:6px">${[['Event',EVENTS[0].t,EVENTS[0].d+' · '+EVENTS[0].v,EVENTS[0].img,'data-a="evt" data-ei="0"'],['Video',VIDEOS[0].t,VIDEOS[0].date+' · '+VIDEOS[0].d,VIDEOS[0].img,`data-a="vopen" data-id="${VIDEOS[0].id}"`],['Read',READ[0].t,READ[0].tag+' · '+READ[0].date,READ[0].img,`data-a="article" data-id="${READ[0].id}"`],['Video',VIDEOS[1].t,VIDEOS[1].date+' · '+VIDEOS[1].d,VIDEOS[1].img,`data-a="vopen" data-id="${VIDEOS[1].id}"`],['Read',READ[1].t,READ[1].tag+' · '+READ[1].date,READ[1].img,`data-a="article" data-id="${READ[1].id}"`]].map(([k,t,m,im,at])=>`<${k==='Video'?'div role="button" tabindex="0"':'button'} class="li" ${at}><img src="${img(im)}" alt=""><div class="t"><small><span style="color:var(--acc);font-weight:700">${k}</span> · ${esc(m)}</small><b style="white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden">${esc(t)}</b></div>${k==='Video'?vrow(VIDEOS.find(x=>x.img===im)):''}</${k==='Video'?'div':'button'}>`).join('')}</div>`}
  if(sub==='Feed'){const ft=c.ft||'All';const lab=(k,h)=>`<div class="xlab">${k}</div>${h}`;
-  const rcB=a=>`<div style="padding:0 0px">${`<button class="rcard big" data-a="article" data-id="${a.id}"><img src="${img(a.img)}" alt="" style="aspect-ratio:16/9"><small style="display:flex;justify-content:space-between;font-size:10px;color:var(--mute);text-transform:uppercase;font-weight:500"><span>${a.tag}</span><span>${a.date}</span></small><b>${esc(a.t)}</b></button>`}</div>`;
+  const rcB=a=>`<div style="padding:0 0px">${`<button class="rcard big ${atc(a)}" data-a="article" data-id="${a.id}"><img src="${img(a.img)}" alt="" style="aspect-ratio:16/9"><small style="display:flex;justify-content:space-between;font-size:10px;color:var(--mute);text-transform:uppercase;font-weight:500"><span>${a.tag}</span><span>${a.date}</span></small><b>${esc(a.t)}</b></button>`}</div>`;
   const E=EVENTS.map(e=>['Events',evCard(e)]),Vd=VIDEOS.map(v=>['Video',mcard(v)]),Rd=READ.map(a=>['Read',rcB(a)]);
   let items=[];if(ft==='All'){const n=Math.max(Vd.length,Rd.length);for(let k=0;k<n;k++){if(E[k])items.push(E[k]);if(Vd[k])items.push(Vd[k]);if(Rd[k])items.push(Rd[k])}}else items=({Events:E,Video:Vd,Read:Rd})[ft];
   body=`<button class="xair" data-a="exsee" data-sub="Schedule"><span class="pill"><i class="dot"></i>ON AIR</span><b>${esc(LIVE.title)}</b><small>Schedule ›</small></button><div class="list ${ft==='All'?'xmix':''}" style="gap:10px">${items.map(([k,h])=>ft==='All'?lab(k==='Events'?'Event':k,h):h).join('')}</div>${ft==='Events'?`<div class="sh" style="padding-top:18px"><h3>Past events</h3></div><div class="list">${PASTEV.map(([t,d,v])=>`<div class="li" style="min-height:56px;padding-left:14px"><div class="t"><small>${d} · ${esc(v)}</small><b style="white-space:normal">${esc(t)}</b></div></div>`).join('')}</div>`:''}`}
@@ -671,7 +802,7 @@ const mixRows=(i,fn)=>{const evs=S.wb.sched==='c'&&S.smode==='all'?evOn(i):[],tl
  evs.forEach(e=>{if(tl(e)&&!done.has(e))out.push(evrow(e))});return out};
 const schedule=()=>evMode()?`<div class="tz">Black Rhino events in the next ${DAYS.length-T0} days</div>${DAYS.map((d,i)=>evOn(i).length?`<div class="dayh" id="dh${i}">${dayHead(d,i)}</div><div class="list" style="gap:12px">${evOn(i).map(e=>`<button class="ep" data-a="evt" data-ei="${e.ei}"><div class="im" style="height:${String(e.img).startsWith('real/')?420:200}px"><img src="${img(e.img)}" alt=""></div><div class="meta"><small class="date">${e.time}</small><b>${esc(e.t)}</b><small style="text-transform:none">${esc(e.v)}</small></div></button>`).join('')}</div>`:'').join('')}<div style="height:200px"></div>`
  :`<div class="tz">Displayed in your timezone: Europe/Bucharest</div>${DAYS.map((d,i)=>`<div class="dayh" id="dh${i}">${dayHead(d,i)}${S.wb.sched==='c'&&S.smode==='programs'&&evOn(i).length?`<button class="evlink" data-a="smode" data-m="events">${evOn(i).length} event · ${esc(evOn(i)[0].t)} ›</button>`:''}</div>${mixRows(i,(row,j)=>{const k=i+'-'+j;const live=i===T0&&j===LJ;const past=i===T0&&j<LJ;const sw=show(slug(row[2]));const nm=slotName(row);const a=row[0],b=row[1];
- return `<div class="slot" ${past?'style="opacity:.6"':''}><button class="slotb" data-a="show" data-id="${sw.id}" aria-label="${esc(nm)}, open show"><img src="${img(sw.img)}" alt=""><div class="t">${live?'<span class="onair"><i></i>ON AIR</span>':''}<span class="tm">${a} <span>${b}</span>${row[5]&&!live?' <span class="rp">Replay</span>':''}</span><b>${esc(nm)}</b></div></button>${live?`<button class="rplay" data-a="play" data-k="live" data-pk="live" aria-label="${plab('live')}">${ic(pic('live'))}</button>`:past?'':`<button class="ib bm" aria-label="Remind me" aria-pressed="${S.bm.has(k)}" data-a="bm" data-k="${k}">${ic('bm')}</button>`}</div>`}).join('')}${S.wb.sched==='b'?evOn(i).map(evrow).join(''):''}`).join('')}<div style="height:200px"></div>`;
+ return `<div class="slot" ${past?'style="opacity:.6"':''}><button class="slotb" data-a="show" data-id="${sw.id}" aria-label="${esc(nm)}, open show"><img src="${img(sw.img)}" alt=""><div class="t">${live?'<span class="onair">LIVE NOW</span>':''}<span class="tm">${a} <span>${b}</span>${row[5]&&!live?' <span class="rp">Replay</span>':''}</span><b>${esc(nm)}</b></div></button>${live?`<button class="rplay" data-a="play" data-k="live" data-pk="live" aria-label="${plab('live')}">${ic(pic('live'))}</button>`:past?'':`<button class="ib bm" aria-label="Remind me" aria-pressed="${S.bm.has(k)}" data-a="bm" data-k="${k}">${ic('bm')}</button>`}</div>`}).join('')}${S.wb.sched==='b'?evOn(i).map(evrow).join(''):''}`).join('')}<div style="height:200px"></div>`;
 V.schedule=()=>`<div class="top"><div class="back"><button class="ib" data-a="back" aria-label="Back">${ic('left')}</button><span>Schedule</span></div>${dayTabs()}</div>${schedule()}`;
 const searchA=()=>{
  const q=S.gq.trim().toLowerCase(),act=q||S.gf;
@@ -681,7 +812,7 @@ const searchA=()=>{
 };
 const KNOWN=new Set(SHOWS.concat(EPS).flatMap(x=>x.genres));
 const inG=(x,i)=>!S.gf||x.genres.includes(S.gf)||(!KNOWN.has(S.gf)&&(GEN.indexOf(S.gf)+i)%2===0);
-const nores=()=>`<div class="empty">Nothing for “${esc(S.gq)}”${S.gf?' in '+esc(S.gf):''}.</div>`;
+const nores=()=>`<div class="empty nores"><b>Nothing today, maybe tomorrow...</b>No results for “${esc(S.gq)}”${S.gf?' in '+esc(S.gf):''}.</div>`;
 const HOSTS=[...new Map([...SHOWS].reverse().map(x=>[x.host,x])).values()].reverse();
 const hl=(t,q)=>{const i=q?t.toLowerCase().indexOf(q):-1;return i<0?esc(t):esc(t.slice(0,i))+'<mark>'+esc(t.slice(i,i+q.length))+'</mark>'+esc(t.slice(i+q.length))};
 const find=q=>({Shows:SHOWS.filter((x,i)=>inG(x,i)&&(x.title+' '+x.host+' '+x.genres.join(' ')).toLowerCase().includes(q)),Residents:HOSTS.filter((x,i)=>inG(x,i)&&x.host.toLowerCase().includes(q)),Episodes:EPS.filter((e,i)=>inG(e,i)&&(e.title+' '+e.genres.join(' ')).toLowerCase().includes(q)),Genres:S.gf?[]:GEN.filter(g=>g.toLowerCase().includes(q))});
@@ -689,7 +820,7 @@ const srow=(type,x,q)=>type==='Genres'?`<button class="li sr" data-a="genre" dat
  :type==='Shows'?`<button class="li sr" data-a="show" data-id="${x.id}"><img src="${img(x.img)}" alt=""><div class="t"><small>Show</small><b>${hl(x.title,q)}</b><small style="text-transform:none">w/ ${esc(x.host)}</small></div>${ic('right')}</button>`
  :type==='Residents'?`<button class="li sr" data-a="show" data-id="${x.id}"><img class="rd" src="${img(x.img)}" alt=""><div class="t"><small>Resident</small><b>${hl(x.host,q)}</b></div>${ic('right')}</button>`
  :`<button class="li sr" data-a="ep" data-id="${x.id}"><img src="${img(x.img)}" alt=""><div class="t"><small>Episode · ${x.date}</small><b>${hl(x.title,q)}</b></div>${ic('right')}</button>`;
-const sfield=()=>`<label class="sfield">${ic('search')}${S.gf?`<button class="fchip" data-a="gclear" aria-label="Remove ${esc(S.gf)} filter">${esc(S.gf)}${ic('x')}</button>`:''}<input id="q" placeholder="${S.gf?'Search in '+esc(S.gf):'Shows, residents, genres'}" value="${esc(S.gq)}" aria-label="Search">${S.gq?`<button class="ib" data-a="sclear" aria-label="Clear search">${ic('x')}</button>`:''}</label>`;
+const sfield=()=>`<h2 class="stitle">Search</h2><label class="sfield">${ic('search')}${S.gf?`<button class="fchip" data-a="gclear" aria-label="Remove ${esc(S.gf)} filter">${esc(S.gf)}${ic('x')}</button>`:''}<input id="q" placeholder="${S.gf?'Search in '+esc(S.gf):'Shows, residents, genres'}" value="${esc(S.gq)}" aria-label="Search">${S.gq?`<button class="ib" data-a="sclear" aria-label="Clear search">${ic('x')}</button>`:''}<button class="lbtn scancel" data-a="scancel">Cancel</button></label>`;
 const recents=()=>S.recent.map(x=>`<button class="chip" data-a="sq" data-q="${esc(x)}">${esc(x)}</button>`).join('');
 const searchB=()=>{
  const q=S.gq.trim().toLowerCase(),act=q||S.gf,f=act?find(q):{},keys=S.gf?['Shows','Residents','Episodes']:['Shows','Residents','Episodes','Genres'],tot=keys.reduce((n,k)=>n+(f[k]||[]).length,0);
@@ -762,8 +893,8 @@ V.ep=c=>{
  return `<div class="top"><div class="back"><button class="ib" data-a="back" aria-label="Back">${ic('left')}</button><span>${esc(e.title)}</span></div></div>
  <div class="cover"${isv?' style="height:auto;aspect-ratio:16/9"':''}><img src="${img(e.img)}" alt=""><div class="cbar"><button class="cbtn pri" ${vid?`data-a="video" data-id="${vid}"`:`data-a="play" data-k="${e.id}"`} data-pk="${e.id}" aria-label="${plab(e.id)}">${ic(pic(e.id))}${plab(e.id)}</button><div class="grp"><button class="cbtn icon" data-a="esave" data-id="${e.id}" aria-pressed="${S.sep.has(e.id)}" aria-label="Save episode">${ic('bm2')}</button><button class="cbtn icon" data-a="ig" data-id="${e.id}" aria-label="Share to Instagram Story">${ic('ig')}</button><button class="cbtn icon" data-a="toast" data-msg="System share sheet" aria-label="Share episode">${ic('share')}</button></div></div></div>
  <div class="dbody"><small style="display:flex;justify-content:space-between;color:var(--mute);font-size:11px;font-weight:500"><span>${isv?'VIDEO':'EPISODE'}</span><span>${e.date}</span></small><h1>${esc(e.title)}</h1><div class="tags">${e.genres.map(g=>`<span class="tag">${esc(g)}</span>`).join('')}</div><p>${esc(e.desc||s.desc)}</p>
- <button class="li" data-a="show" data-id="${s.id}"><img src="${img(s.img)}" alt=""><div class="t"><small>Show</small><b>${esc(s.title)} w/ ${esc(s.host)}</b></div>${ic('right')}</button>
- <div><b style="font-size:16px">Tracklist</b>${(e.tl||[]).length?e.tl.map(([a,b])=>`<div class="track"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join(''):'<p style="color:var(--mute);margin-top:8px">No tracklist published for this episode.</p>'}</div></div>
+ <div class="showcard"><button data-a="show" data-id="${s.id}" aria-label="${esc(s.title)}, open show"><img src="${img(s.img)}" alt=""></button><div><button class="nm" data-a="show" data-id="${s.id}">${esc(s.title)} w/ ${esc(s.host)}</button><span class="bts"><button class="lbtn black" data-a="show" data-id="${s.id}">Episodes</button><button class="lbtn color" data-a="fav" data-k="${s.id}" aria-pressed="${S.fav.has(s.id)}">${S.fav.has(s.id)?'Following':'Follow'}</button></span></div></div>
+ <div class="tcard"><b>Tracklist</b>${(e.tl||[]).length?e.tl.map(([a,b])=>`<div class="track"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join(''):'<p style="color:var(--mute);margin-top:8px">No tracklist published for this episode.</p>'}</div></div>
  <div class="sec"><div class="sh"><h3>You may also like</h3></div><div class="rail">${more.map(x=>`<button class="card" style="width:160px" data-a="ep" data-id="${x.id}"><div class="im" style="width:160px;height:160px"><img src="${img(x.img)}" alt=""></div><div class="meta"><small>${x.date}</small><b>${esc(x.title)}</b></div></button>`).join('')}</div></div><div style="height:24px"></div>`;
 };
 
@@ -805,14 +936,15 @@ function wire(hid,did,key){
  hero.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();go((S[key]||0)+(e.key==='ArrowRight'?1:-1))}});
  hero.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&!e.target.closest('button')){const sx=e.clientX;addEventListener('pointerup',u=>{const dx=u.clientX-sx;if(Math.abs(dx)>40)go((S[key]||0)+(dx<0?1:-1))},{once:true})}});
 }
+const SC='<svg class="sc" viewBox="0 0 80 36" aria-hidden="true"><path d="M80 25.31C79.66 31.33 74.66 36.02 68.66 35.94L41.4 35.94C40.15 35.92 39.14 34.91 39.14 33.65L39.14 4.15C39.09 3.11 39.69 2.16 40.64 1.75C40.64 1.75 43.15 0 48.43 0C51.65 0 54.82 0.87 57.59 2.53C61.96 5.12 65.06 9.43 66.13 14.41C67.07 14.15 68.04 14.01 69.02 14.02C75.05 13.98 79.96 18.86 80 24.92C80 25.05 80 25.18 80 25.31ZM35.73 6.02C35.79 5.53 35.44 5.09 34.95 5.03C34.46 4.98 34.02 5.33 33.97 5.82C33.96 5.89 33.96 5.95 33.97 6.02C33.22 15.94 32.65 25.23 33.97 35.12C34.02 35.61 34.46 35.96 34.95 35.91C35.36 35.86 35.69 35.53 35.73 35.12C37.15 25.15 36.55 16.02 35.73 6.02ZM30.23 9.45C30.17 8.94 29.71 8.57 29.2 8.62C28.77 8.67 28.43 9.01 28.38 9.45C27.39 17.98 27.39 26.6 28.38 35.13C28.46 35.64 28.93 35.99 29.44 35.91C29.84 35.85 30.16 35.53 30.22 35.13C31.32 26.61 31.32 17.97 30.23 9.45ZM24.69 8.58C24.64 8.08 24.19 7.73 23.7 7.78C23.28 7.83 22.95 8.16 22.91 8.58C22.07 17.63 21.64 26.08 22.91 35.11C22.91 35.6 23.31 36 23.79 36C24.28 36 24.68 35.6 24.68 35.11C25.99 25.96 25.59 17.75 24.69 8.58ZM19.18 11.16C19.18 10.65 18.77 10.24 18.27 10.24C17.76 10.24 17.35 10.66 17.35 11.16C16.33 19.12 16.33 27.18 17.35 35.14C17.4 35.64 17.85 36 18.35 35.95C18.77 35.9 19.11 35.57 19.15 35.14C20.26 27.19 20.27 19.12 19.18 11.16ZM13.63 17.16C13.63 16.66 13.22 16.25 12.72 16.25C12.22 16.25 11.81 16.65 11.81 17.16C10.5 23.34 11.12 28.95 11.87 35.21C11.94 35.68 12.38 36 12.86 35.93C13.22 35.87 13.51 35.58 13.57 35.21C14.39 28.87 15.02 23.38 13.63 17.16ZM8.11 16.21C8.06 15.7 7.59 15.32 7.08 15.38C6.64 15.42 6.29 15.77 6.24 16.21C5.08 22.52 5.47 28.08 6.28 34.37C6.36 35.32 7.97 35.31 8.08 34.37C8.98 27.98 9.39 22.58 8.11 16.21ZM2.54 19.3C2.49 18.78 2.02 18.41 1.51 18.47C1.07 18.51 0.72 18.86 0.67 19.3C-0.39 23.54 -0.06 27.05 0.75 31.29C0.8 31.77 1.23 32.12 1.72 32.07C2.12 32.02 2.44 31.7 2.49 31.29C3.43 26.96 3.89 23.53 2.54 19.3Z"/></svg>';
 function mini(){
  const p=S.p,live=p.kind==='live',e=live?null:ep(p.id);
  const pct=live?100:(p.pos/e.dur*100);
- $('mini').innerHTML=`${live?'':`<div class="scrub" id="scrub" role="slider" aria-label="Seek" tabindex="0"><i class="prog" style="width:${pct}%"></i></div>`}<img src="${img(live?LIVE.img:e.img)}" alt="">${pbtn(pkey(),'ib',live?'stop':'pause')}<button class="t" data-a="player" style="text-align:left"><b>${live?'<span class="pill" style="margin-right:6px"><i class="dot"></i>LIVE</span>':''}${esc(live?LIVE.title:e.title)}</b><small>${live?LIVE.time:t2(p.pos)+' / '+t2(e.dur)}</small></button><button class="ib" data-a="player" aria-label="Open player">${ic('up')}</button>`;
+ $('mini').innerHTML=`${live?'':`<div class="scrub" id="scrub" role="slider" aria-label="Seek" tabindex="0"><i class="prog" style="width:${pct}%"></i></div>`}<img src="${img(live?LIVE.img:e.img)}" alt="">${pbtn(pkey(),'ib',live?'stop':'pause')}<button class="t" data-a="player" style="text-align:left"><b>${live?'<span class="pill" style="margin-right:6px"><i class="dot"></i>LIVE</span>':''}${esc(live?LIVE.title:e.title)}</b>${live?`<small>${LIVE.time}</small>`:`<small class="tc"><span>${t2(p.pos)}</span><span>${t2(e.dur)}</span></small>`}</button><div class="side"><button class="ib" data-a="player" aria-label="Open player">${ic('up')}</button>${SC}</div>`;
 }
 document.addEventListener('pointerdown',ev=>{
  const sc=ev.target.closest('#scrub');if(!sc||S.p.kind==='live')return;ev.preventDefault();
- const e=ep(S.p.id);const set=x=>{const r=sc.getBoundingClientRect();S.p.pos=Math.round(Math.max(0,Math.min(1,(x-r.left)/r.width))*e.dur);sc.querySelector('.prog').style.width=S.p.pos/e.dur*100+'%';const sm=$('mini').querySelector('.t small');if(sm)sm.textContent=t2(S.p.pos)+' / '+t2(e.dur)};
+ const e=ep(S.p.id);const set=x=>{const r=sc.getBoundingClientRect();S.p.pos=Math.round(Math.max(0,Math.min(1,(x-r.left)/r.width))*e.dur);sc.querySelector('.prog').style.width=S.p.pos/e.dur*100+'%';const sm=$('mini').querySelector('.t small');if(sm)sm.firstChild.textContent=t2(S.p.pos)};
  sc.classList.add('drag');set(ev.clientX);
  const mv=m=>set(m.clientX),up=()=>{sc.classList.remove('drag');removeEventListener('pointermove',mv);removeEventListener('pointerup',up)};
  addEventListener('pointermove',mv);addEventListener('pointerup',up);
@@ -824,6 +956,7 @@ document.addEventListener('pointerdown',ev=>{
  const mv=m=>set(m.clientX),up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up)};
  addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);
 });
+document.addEventListener('pointerdown',ev=>{if(ev.target.closest('.scancel'))ev.preventDefault()});
 document.addEventListener('keydown',ev=>{if((ev.key==='Enter'||ev.key===' ')&&ev.target.getAttribute&&ev.target.getAttribute('role')==='button'&&ev.target.dataset.a){ev.preventDefault();ev.target.click();return}if(ev.target.id==='pscrub'&&(ev.key==='ArrowLeft'||ev.key==='ArrowRight')){ev.preventDefault();const e=ep(S.p.id);S.p.pos=Math.max(0,Math.min(e.dur,S.p.pos+(ev.key==='ArrowRight'?10:-10)));pUpd();mini()}});
 /* single source of truth for play state: every [data-pk] control derives icon and label from S.p */
 function syncPlayControls(){
@@ -937,6 +1070,7 @@ document.addEventListener('click',ev=>{
  else if(a==='xft'){cur().ft=d.t;cur().y=0;render()}
  else if(a==='genre')push({v:'search',drill:1,gf:d.g,gq:'',sscope:'All'})
  else if(a==='gclear'){S.gf=null;S.sscope='All';render();const n=$('q');n&&n.focus()}
+ else if(a==='scancel'){S.gq='';S.sscope='All';render()}
  else if(a==='sclear'){S.gq='';S.sscope='All';render();const n=$('q');n&&n.focus()}
  else if(a==='sq'){S.gq=d.q;render()}
  else if(a==='scope'){S.sscope=d.s;render(true)}
@@ -948,7 +1082,7 @@ document.addEventListener('click',ev=>{
  else if(a==='smode'){S.smode=d.m;S.lastDay=null;cur().y=d.m==='events'?0:null;render()}
  else if(a==='day'){const h=$('dh'+d.i);if(!h){toast('No events on this day');return}const top=view.querySelector('.top').offsetHeight;view.scrollTo({top:h.offsetTop-top+2,behavior:'smooth'})}
  else if(a==='bm'){const on=!S.bm.has(d.k);on?S.bm.add(d.k):S.bm.delete(d.k);b.setAttribute('aria-pressed',on);toast(on?'Reminder set':'Reminder removed');if(cur().v==='account')render(true)}
- else if(a==='fav'){const on=!S.fav.has(d.k);on?S.fav.add(d.k):S.fav.delete(d.k);b.style.color=on?'#9747ff':'';toast(on?'Following':'Unfollowed');if(['radio','account','show'].includes(cur().v))render(true)}
+ else if(a==='fav'){const on=!S.fav.has(d.k);on?S.fav.add(d.k):S.fav.delete(d.k);b.style.color=on?'#9747ff':'';toast(on?'Following':'Unfollowed');if(['radio','account','show','ep'].includes(cur().v))render(true)}
  else if(a==='play'){const k=d.k;if(isCur(k))S.p.playing=!S.p.playing;else{S.vmode=hasVideo(k)&&/^v\d+$/.test(k)?'video':'audio';S.p=k==='live'?{kind:'live',playing:true,pos:0}:{kind:'ep',id:k,playing:true,pos:Math.round(ep(k).dur*.32)}}psync()}
  else if(a==='video'){if(isCur(d.id)){S.p.playing=!S.p.playing;psync()}else{S.p={kind:'ep',id:d.id,playing:true,pos:0};S.vmode='video';psync();openSheet('player')}}
  else if(a==='vclose'){S.p={kind:'live',id:null,playing:false,pos:0};render(true);psync()}
